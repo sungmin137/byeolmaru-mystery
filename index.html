@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>별마루 산장 살인사건</title>
+<meta name="description" content="5명에서 10명이 한자리에 모여 각자 폰으로 하는 머더 미스터리 추리 게임. 방 코드로 역할을 나눠 받고, 산장 곳곳과 용의자 소지품을 조사한 뒤 1차 투표와 최종 투표로 범인을 지목한다. 짙은 남색 바탕에 수사 서류철과 붉은 도장 느낌의 화면. 크라임씬, 마피아, 추리 파티 게임과 비슷하다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=IBM+Plex+Sans+KR:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* 설계: 눈 오는 밤의 수사 서류철. 짙은 남색 바탕 위에 종이색 카드, 강조는 인주 붉은색 도장 하나뿐. 단일 테마. */
+:root{
+  --night:#141b2b; --night-2:#1d2639; --line:#33405c;
+  --paper:#e9ecf1; --paper-ink:#1b2233; --paper-sub:#56607a;
+  --snow:#dfe5f0; --mist:#93a0bb; --seal:#c8372d; --seal-soft:#e2645a; --ok:#6fae8c;
+  --display:"Gowun Batang","Nanum Myeongjo",serif; --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--night);color:var(--snow);font-family:var(--body);font-size:16px;line-height:1.65;-webkit-text-size-adjust:100%}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;margin:0;line-height:1.3}
+button,input,select{font:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--seal-soft);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+#gate{max-width:520px;margin:0 auto;padding:28px 20px 40px;display:flex;flex-direction:column;gap:22px}
+.caseno{font-size:12px;letter-spacing:.18em;color:var(--mist);font-variant-numeric:tabular-nums}
+.hero h1{font-size:34px;font-weight:700;margin-top:6px}
+.hero p{margin:10px 0 0;color:var(--mist);max-width:34em}
+.stamp{display:inline-block;border:2px solid var(--seal);color:var(--seal-soft);font-family:var(--display);font-weight:700;padding:1px 10px;transform:rotate(-4deg);letter-spacing:.2em;font-size:14px;border-radius:3px}
+.sheet{background:var(--paper);color:var(--paper-ink);border-radius:4px;padding:18px 18px 20px}
+.sheet h2{font-size:19px}
+.sheet p{margin:8px 0 0;color:var(--paper-sub);font-size:14.5px}
+.fields{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
+.fields label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--paper-sub);min-width:0}
+.fields input,.fields select{width:100%;padding:10px 8px;border:1px solid #aab2c4;border-radius:3px;background:#fff;color:var(--paper-ink);font-size:17px;font-variant-numeric:tabular-nums}
+.btn{border:0;border-radius:3px;padding:12px 16px;font-weight:600;background:var(--seal);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--snow)}
+.btn.dark{background:var(--paper-ink);color:#fff}
+.btn.wide{width:100%}
+.err{color:var(--seal);font-size:13.5px;min-height:1.2em;margin:8px 0 0}
+.how{display:grid;gap:10px;margin:0;padding:0;list-style:none;counter-reset:s}
+.how li{counter-increment:s;display:grid;grid-template-columns:28px 1fr;gap:8px;color:var(--snow);font-size:14.5px}
+.how li::before{content:counter(s);font-family:var(--display);color:var(--seal-soft);font-size:18px;line-height:1.4}
+.how b{font-weight:600}
+</style>
+<main id="gate">
+  <div class="hero">
+    <div class="caseno">사건번호 2026-1207 · 강원 평창</div>
+    <h1>별마루 산장 살인사건</h1>
+    <p>창립 10주년 워크숍의 밤, 대표가 서재에서 숨진 채 발견됐다. 폭설로 경찰은 새벽에야 온다. 범인은 지금 이 방에 같이 앉아 있다.</p>
+  </div>
+  <section class="sheet">
+    <span class="stamp">입장</span>
+    <h2 style="margin-top:10px">한자리에 모여서, 각자 자기 폰으로</h2>
+    <p>방 코드와 인원수는 모두 똑같이, 자리 번호만 서로 다르게 넣으세요. 같은 코드면 역할이 겹치지 않게 나뉩니다. 게임마다 새 방 코드를 쓰세요.</p>
+    <form id="joinForm">
+      <div class="fields">
+        <label for="fCode">방 코드<input id="fCode" inputmode="numeric" maxlength="6" placeholder="예: 1207" autocomplete="off"></label>
+        <label for="fN">인원수<select id="fN"><option>5</option><option>6</option><option>7</option><option selected>8</option><option>9</option><option>10</option></select></label>
+        <label for="fSeat">내 자리 번호<select id="fSeat"></select></label>
+      </div>
+      <p class="err" id="joinErr"></p>
+      <button class="btn wide" type="submit">역할 받고 입장</button>
+    </form>
+  </section>
+  <ol class="how">
+    <li><span><b>자리 번호 정하기.</b> 앉은 순서대로 1번부터 번호를 붙입니다. 1번이 진행자를 겸합니다.</span></li>
+    <li><span><b>역할 받기.</b> 스토리 카드를 읽고, 내 인물과 내 타임라인, 나와 관련된 단서를 확인합니다. 남에게 보여주지 않습니다.</span></li>
+    <li><span><b>조사하고 떠들기.</b> 장소를 눌러 단서를 찾고, 말로 추궁합니다. 범인만 거짓말을 할 수 있습니다.</span></li>
+    <li><span><b>투표 두 번.</b> 1차 투표로 판세를 보고, 추가 조사 뒤 최종 투표로 범인을 지목합니다.</span></li>
+  </ol>
+</main>
+
+<style>
+#app{display:none;max-width:560px;margin:0 auto;min-height:100%;padding:0 16px 96px}
+.top{position:sticky;top:0;z-index:5;background:var(--night);padding:12px 0 10px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.top .who{font-family:var(--display);font-size:17px;font-weight:700}
+.top .meta{font-size:12px;color:var(--mist);font-variant-numeric:tabular-nums;white-space:nowrap}
+#view{padding-top:16px;display:flex;flex-direction:column;gap:14px}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--night-2);border-top:1px solid var(--line);display:flex;justify-content:center;z-index:6}
+.tabs div{display:grid;grid-template-columns:repeat(4,1fr);width:100%;max-width:560px}
+.tabs button{background:none;border:0;color:var(--mist);padding:12px 2px 14px;font-size:13.5px;border-top:2px solid transparent}
+.tabs button[aria-selected="true"]{color:var(--snow);border-top-color:var(--seal);font-weight:600}
+.card{background:var(--night-2);border:1px solid var(--line);border-radius:4px;padding:14px 16px}
+.card h3{font-size:17px}
+.card p{margin:6px 0 0;font-size:14.5px}
+.sub{color:var(--mist);font-size:13.5px}
+.paper{background:var(--paper);color:var(--paper-ink);border-radius:4px;padding:16px 18px;position:relative}
+.paper h3{font-size:19px}
+.paper h4{font-family:var(--body);font-size:12.5px;letter-spacing:.08em;color:var(--paper-sub);margin:14px 0 2px;font-weight:600}
+.paper p,.paper li{font-size:15px;margin:0}
+.paper ul{margin:0;padding-left:18px}
+.paper .stamp{position:absolute;right:14px;top:14px}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.pill{font-size:12px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--mist);white-space:nowrap}
+.pill.me{border-color:var(--seal);color:var(--seal-soft)}
+.pill.on{border-color:var(--ok);color:var(--ok)}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.steps li{display:grid;grid-template-columns:22px 1fr auto;gap:8px;padding:7px 0;color:var(--mist);font-size:14.5px;align-items:baseline}
+.steps li.done{text-decoration:line-through;opacity:.6}
+.steps li.now{color:var(--snow);font-weight:600}
+.steps li.now span:first-child{color:var(--seal-soft)}
+.timer{font-family:var(--display);font-size:40px;font-variant-numeric:tabular-nums;line-height:1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.place{background:var(--night-2);border:1px solid var(--line);border-radius:4px;padding:12px;text-align:left;color:var(--snow);display:flex;flex-direction:column;gap:2px;min-width:0}
+.place b{font-family:var(--display);font-size:16px}
+.place small{color:var(--mist);font-size:12.5px}
+.place:disabled{opacity:.5;cursor:default}
+.clue{background:var(--paper);color:var(--paper-ink);border-radius:3px;padding:10px 12px;font-size:14.5px;border-left:4px solid var(--paper-sub)}
+.clue.new{border-left-color:var(--seal)}
+.clue em{font-style:normal;font-size:12px;color:var(--paper-sub);display:block;letter-spacing:.04em}
+details.card summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+details.card summary::-webkit-details-marker{display:none}
+details.card summary b{font-family:var(--display);font-size:16.5px}
+.note{font-size:13.5px;color:var(--mist);margin:0}
+.bar{display:grid;grid-template-columns:5.5em 1fr 2em;gap:8px;align-items:center;font-size:14px;font-variant-numeric:tabular-nums}
+.bar i{display:block;height:10px;background:var(--seal);border-radius:2px;min-width:2px}
+.cands{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cands button{background:var(--night-2);border:1px solid var(--line);color:var(--snow);padding:12px 8px;border-radius:4px;font-family:var(--display);font-size:16px}
+.cover{text-align:center;padding:36px 16px}
+.cover h3{font-size:24px}
+.verdict{font-family:var(--display);font-size:26px;font-weight:700}
+.segs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.segs button{background:var(--night-2);border:1px solid var(--line);color:var(--mist);padding:8px 2px;border-radius:99px;font-size:13px}
+.segs button[aria-selected="true"]{border-color:var(--seal);color:var(--snow);font-weight:600}
+.story{min-height:260px}.story p{margin-top:10px}
+.tl{list-style:none;margin:12px 0 0;padding:0 0 0 14px;border-left:2px solid var(--line);display:grid;gap:14px}
+.tl li{position:relative;display:grid;gap:2px;font-size:14.5px}
+.tl li::before{content:"";position:absolute;left:-20px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--seal)}
+.tl time{font-family:var(--display);font-weight:700;color:var(--seal-soft);font-variant-numeric:tabular-nums}
+.btn:disabled{opacity:.45}
+.flowbtn{background:var(--night-2);border:1px solid var(--line);color:var(--snow);border-radius:99px;padding:6px 12px;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:70%}
+.flowbtn[aria-pressed="true"]{border-color:var(--seal)}
+.map{width:100%;height:auto;display:block}
+.map .fl{fill:var(--mist);font-family:var(--display);font-size:14px;font-weight:700}
+.map .rm rect{fill:var(--night-2);stroke:var(--line);stroke-width:1}
+.map .rm.stair rect{fill:#26324d}.map .rm.scene rect{stroke:var(--seal);stroke-width:1.5}.map .rm.out rect{fill:none;stroke-dasharray:4 3}
+.map .nm{fill:var(--snow);font-size:13px;text-anchor:middle;dominant-baseline:central}.map .sb{fill:var(--mist);font-size:11px;text-anchor:middle;dominant-baseline:central}
+.map .rm.inert .nm{fill:var(--mist)}.map .rm.dim{opacity:.45}
+.map .rm.can{cursor:pointer}.map .rm.can rect{stroke:var(--snow)}.map .rm.can circle{fill:var(--seal)}
+.map .ct{fill:#fff;font-size:11px;font-weight:600;text-anchor:middle;dominant-baseline:central}
+.legend{font-size:12.5px;color:var(--mist);gap:14px}.legend span{display:flex;align-items:center;gap:6px}
+.lg{width:12px;height:12px;border:1px solid var(--line);display:inline-block;border-radius:2px}.lg.scene{border-color:var(--seal)}.lg.stair{background:#26324d}.lg.out{border-style:dashed}
+.noteform{display:grid;grid-template-columns:1fr 1.4fr;gap:10px;margin-top:12px}.noteform .wide{grid-column:1/-1}
+.noteform label{display:flex;flex-direction:column;gap:4px;font-size:12.5px;color:var(--mist);min-width:0}
+.noteform input,.noteform select,textarea{width:100%;padding:10px;border:1px solid var(--line);border-radius:3px;background:var(--night);color:var(--snow);font:inherit}
+.noteform .err{margin:0;min-height:0}
+.tl li.mine::before{background:var(--seal)}.tl li:not(.mine)::before{background:var(--mist)}
+.tl time{display:flex;gap:8px;align-items:center}.tl .del{justify-self:start;background:none;border:0;color:var(--mist);font-size:12.5px;padding:2px 0;text-decoration:underline}
+.clue.asbtn{display:block;width:100%;text-align:left;border:0;border-left:4px solid var(--paper-sub);font:inherit;font-size:14.5px;cursor:pointer}
+.clue.asbtn.new{border-left-color:var(--seal)}.clue.asbtn[aria-expanded="true"]{outline:2px solid var(--seal-soft)}
+.clue.shared{border-left-color:var(--ok)}
+.act{margin:-6px 0 4px;padding:0 2px}
+</style>
+<div id="app">
+  <header class="top"><span class="who" id="whoAmI"></span><button class="flowbtn" id="flowBtn" data-tab="flow" aria-pressed="false"></button></header>
+  <div id="view"></div>
+  <nav class="tabs" aria-label="화면"><div id="tabBar"></div></nav>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.119.2/dist/umd/supabase.js"></script>
+<script>
+"use strict";
+/* ===== 사건 데이터 ===== */
+const STORY = [
+ {h:"루멘의 10주년",p:["조명 IoT 스타트업 '루멘'이 창립 10주년 워크숍을 평창 별마루 산장에서 열었다.","한도윤 대표(45)는 월요일에 중대 발표가 있다고만 했다. 임직원과 투자사, 기자, 고문 변호사까지 열 명이 산장에 모였다.","밖에는 저녁부터 폭설이 내렸다."]},
+ {h:"그날 밤",p:["20:00 만찬. 21:30에 끝나고 자유시간이 됐다.","21:40 대표는 혼자 1층 서재로 들어갔다. 그 뒤로 몇 사람이 서재를 드나들었다.","22:35부터 22:50까지 산장 전체가 정전됐다."]},
+ {h:"발견",p:["23:40 순찰하던 관리인이 서재에서 쓰러진 대표를 발견했다. 머리를 둔기에 맞았고 이미 숨져 있었다.","길이 끊겨 경찰은 새벽에야 온다. 21:30 이후 산장을 드나든 사람은 없다.","범인은 이 안에 있다. 그리고 이 산장에, 대표와 문제없이 지낸 사람은 한 명도 없다."]},
+ {h:"규칙",p:["범인만 거짓말을 할 수 있다. 범인이 아닌 사람은 거짓말을 하면 안 된다.","누가 묻지 않은 비밀은 먼저 말하지 않아도 된다. 증거가 나오면 인정한다.","역할 화면은 남에게 보여주지 않는다. 단서 화면은 보여줘도 되고 숨겨도 된다.","최종 투표에서 범인이 단독 최다 득표면 탐정들의 승리, 아니면 범인의 승리다."]}
+];
+const ROLES = [
+ {name:"서지안",age:38,job:"루멘 CTO · 공동창업자",pub:"루멘의 핵심 기술을 만든 사람. 말수가 적다. 취미는 실내 클라이밍.",culprit:true,
+  secret:"당신이 범인입니다. 대표는 회사를 팔면서 당신의 특허를 자기 명의로 돌리고 당신을 해임하려 했습니다. 통보받기 전에 끝내기로 했습니다.",
+  tl:[["16:00","서재 책상에서 'CTO 해임 안건'과 '특허 명의 변경 신청서'를 봤다"],["20:00","만찬. 기자가 매각 얘기를 꺼내자 말을 돌렸다"],["22:00","201호에서 해외 파트너와 화상회의 시작"],["22:30","대표의 메시지를 받았다. \"회의 끝나는 대로 서재로 와요\""],["22:33","회의를 끊고 방 불을 끄고 201호를 나섰다"],["22:34","뒷계단으로 지하에 내려갔다"],["22:35","차단기를 손으로 내려 정전을 만들었다"],["22:41","서재에서 책상 위 트로피로 대표를 가격했다. 해임·특허 서류를 챙겼다"],["22:45","뒷계단으로 올라가다 주방 근처에서 누군가의 팔을 짚었다"],["22:47","201호로 돌아왔다"],["23:05","테라스 화로에 서류를 태웠다. 운동화는 현관 신발장 맨 아래칸에 숨겼다"]],
+  know:["주장할 알리바이: \"22시부터 23시까지 방에서 화상회의를 했다.\"","정전 중엔 와이파이가 끊겼습니다. 물으면 \"폰 테더링으로 이어갔다\"는 식으로 버티세요.","의심을 돌릴 곳: 정전 때 혼자였던 강민재와 장현우, 대표와 언쟁한 민태호, 금고 비밀번호를 아는 윤세라."],
+  item:"노트북 화상회의 기록: 22:00 시작, 22:33 본인이 종료. 후드 주머니에서 클라이밍용 초크볼이 나왔다."},
+ {name:"민태호",age:47,job:"재무이사",pub:"회사 살림을 맡은 창립 멤버. 술을 좋아하고 목소리가 크다.",
+  secret:"회삿돈 3억 2천만 원을 몰래 썼습니다. 그리고 당신은 시신을 가장 먼저 봤습니다. 감사 보고서를 훔치러 갔다가 봉투만 챙겨 나왔고 아무에게도 말하지 않았습니다.",
+  tl:[["20:00","만찬"],["21:50","서재에서 대표와 언쟁. 소리를 질렀다"],["22:05","서재에서 나와 거실에서 차도현, 노경석과 위스키를 마셨다"],["22:35","정전. 거실에서 셋이 양초를 켜고 계속 함께 있었다"],["23:10","\"화장실\" 하고 거실에서 일어났다"],["23:12","감사 보고서를 훔치러 서재에 들어갔다. 대표는 쓰러져 있었고 이미 차가웠다. 금고가 열려 있었다"],["23:19","'감사' 도장 봉투만 챙겨 나와 204호 가방에 넣었다"]],
+  know:["22:05에 나올 때 대표는 멀쩡했고 찻잔을 들고 있었다.","언쟁 중 대표가 \"지안이 건도 오늘 정리한다\"고 중얼거렸다.","살인은 하지 않았다. 23:12의 일은 추궁당하면 인정해야 한다."],
+  item:"가방 속 '감사' 도장 봉투(서재에서 가져온 보고서 원본)와 대부업체 문자 \"월요일까지 3억 2천\"."},
+ {name:"오하린",age:36,job:"마케팅 팀장",pub:"루멘의 얼굴. 대표와 가장 오래 일한 직원 중 한 명.",
+  secret:"3년 전 대표와 사귀었습니다. 대표는 그때 편지를 쥐고 \"회사에 남아 주면 돌려주겠다\"며 3년을 끌었습니다. 오늘 밤 서재에서 언성을 높인 끝에 돌려받았습니다.",
+  tl:[["20:00","만찬"],["22:10","서재 방문. 차를 한 모금 마시고, 편지를 두고 대표와 다퉜다. 결국 돌려받았다"],["22:20","서재에서 나왔다. 대표는 살아 있었다"],["22:25","테라스로 나갔다"],["22:31","임수빈 기자의 인터뷰에 응했다. 녹음이 시작됐다"],["22:33","2층 201호 창의 불이 꺼지는 걸 봤다. 정전보다 1~2분 먼저였다"],["22:35","정전. 테라스에 기자와 둘이 있었다"],["22:52","안으로 들어왔다"]],
+  know:["22:20에 대표는 \"오늘 밤 지나면 회사가 좀 달라질 거야\"라고 했다.","테라스에서는 201호 창이 정면으로 보인다."],
+  item:"가방 속 한도윤 필체의 편지 묶음. 맨 위에 대표의 포스트잇 \"남아 주면 돌려줄게\"."},
+ {name:"강민재",age:52,job:"산장 관리인",pub:"별마루 산장을 15년째 지켜 온 관리인. 시신을 발견해 알렸다.",
+  secret:"대표가 산장을 사들였고 이달 말로 당신을 내보냅니다. 지난주에 신문 글자를 오려 붙인 협박장을 대표에게 보냈습니다.",
+  tl:[["지난주","\"산장을 건드리면 후회한다\"는 협박장을 만들어 대표에게 보냈다"],["낮","지하 보일러실 바닥에 붉은 방청 페인트를 칠했다"],["22:00","관리실"],["22:36","정전. 손전등을 찾느라 한참 헤맸다"],["22:48","혼자 지하로 내려갔다"],["22:50","내려가 있던 차단기를 올렸다. 손잡이에 흰 가루가 묻어 미끌거렸다"],["23:40","순찰 중 서재 문이 열려 있어 들어갔다가 대표를 발견했다"]],
+  know:["차단기는 과부하로 떨어진 게 아니라 누가 손으로 내려놓은 상태였다.","페인트는 밤까지 덜 말랐다.","살인은 하지 않았다. 협박장은 증거가 나오면 인정해야 한다."],
+  item:"업무일지 \"22:36 정전, 22:50 차단기 올림\". 주머니에 오려낸 신문 글자 조각."},
+ {name:"윤세라",age:31,job:"대표 비서",pub:"대표의 일정과 서류를 전부 챙기는 비서.",
+  secret:"대표는 약속한 스톡옵션을 3년째 미뤘고, 매각 후 정리 명단에 당신 이름을 올렸습니다. 그 명단을 직접 출력한 게 당신입니다. 그래서 경쟁사로 옮기기로 했고, 선물로 가져갈 매각 실사자료 USB를 금고에서 꺼냈습니다. 대표 부탁으로 매일 22시 차에 수면유도제 한 알을 타 줍니다.",
+  tl:[["오후","대표 지시로 'CTO 해임 안건'과 '특허 명의 변경 신청서'를 출력해 서재 책상에 올려 뒀다"],["16:00","서지안이 굳은 얼굴로 서재에서 나오는 걸 봤다"],["21:36","서재 금고를 열어 USB를 꺼냈다. 그때 서류는 책상에 그대로 있었다"],["21:45","차 두 잔을 서재에 가져다 뒀다. 대표 잔에 수면유도제 한 알"],["21:55","2층으로 올라가다 서재에서 민 이사의 고성을 들었다"],["22:30","203호"],["22:35","정전. 백유나와 복도 끝 리넨실에서 초를 찾았다"],["22:38","촛불을 들고 둘이 셀카를 찍었다"]],
+  know:["금고 비밀번호를 아는 사람은 대표와 당신뿐이다.","살인은 하지 않았다. USB는 증거가 나오면 인정해야 한다."],
+  item:"파우치 속 루멘 로고 USB와 본인 이름이 든 매각 후 정리 명단. 다이어리 \"22시 차에 수면유도제 1알, 대표님 요청, 매일\"."},
+ {name:"장현우",age:40,job:"출장 요리사",pub:"만찬을 맡은 케이터링 셰프. 루멘 행사를 3년째 맡고 있다.",
+  secret:"석 달 치 대금을 못 받았습니다. 돈 받기 전엔 못 떠나게 하려고 대표 차 타이어를 주방 과도로 찔렀습니다.",
+  tl:[["20:00","만찬 서빙"],["21:42","주차장에서 대표 차 뒷바퀴를 과도로 찔렀다. 서재 창으로 대표가 혼자 앉아 있는 게 보였다. 과도는 차 밑에 떨어뜨렸다",true],["22:00","주방 정리"],["22:35","정전. 주방에 혼자 있었다"],["22:45","뒷계단 입구에서 누군가 급히 2층으로 올라가며 내 왼팔을 짚었다"],["23:00","조리복 왼쪽 소매에 흰 가루가 묻은 걸 알았다"]],
+  know:["팔을 짚은 사람의 얼굴은 못 봤다. 체구가 작고 발소리가 가벼웠다.","살인은 하지 않았다. 타이어는 증거가 나오면 인정해야 한다."],
+  item:"조리복 왼쪽 소매에 흰 가루 손자국. 손이 작다."},
+ {name:"차도현",age:41,job:"투자사 심사역",pub:"루멘 인수를 검토하러 온 투자사 사람.",
+  secret:"대표는 만찬 직전 인수가를 20억 올리지 않으면 경쟁 투자사와 계약하겠다고 통보했습니다. 이 계약이 깨지면 당신은 회사에서 끝입니다. 복도에서 대표와 크게 다퉜습니다.",
+  tl:[["만찬 전","대표에게 \"특허 명의가 정리 안 되면 딜은 없다\"고 못 박았다"],["19:40","대표가 인수가 20억 인상을 요구했다. 복도에서 언성을 높였다",true],["22:05","거실에서 민태호, 노경석과 위스키"],["22:24","대표의 문자를 받았다. \"내일 아침 사인합시다\""],["22:35","정전. 거실에 셋이 계속 있었다"],["23:10","민태호가 \"화장실\" 하며 먼저 일어났다"]],
+  know:["22:24 문자는 대표가 원래 가격에 사인하겠다는 뜻으로 읽었다.","살인은 하지 않았다. 가격 다툼은 증거가 나오면 인정해야 한다."],
+  item:"휴대폰 22:24 수신 \"내일 아침 사인합시다\". 19:45에 쓰다 만 문자 \"가격 인상은 못 받습니다. 그럼 저도 끝입니다\"."},
+ {name:"임수빈",age:34,job:"경제지 기자",pub:"10주년 취재로 초대받은 기자.",
+  secret:"3년 전 루멘 비판 기사를 썼다가 대표에게 소송을 당해 한직으로 밀려났습니다. 이번엔 매각설과 특허 분쟁을 캐러 왔고, 만찬 뒤 대표에게 \"쓰면 또 고소한다\"는 말을 들었습니다.",
+  tl:[["20:00","만찬. 서지안에게 매각 얘기를 꺼냈더니 젓가락을 멈추고 말을 돌렸다"],["21:35","복도에서 대표가 \"쓰면 또 고소한다\"고 했다",true],["22:25","테라스"],["22:31","오하린 인터뷰 녹음 시작"],["22:35","정전. 테라스에 둘이 있었다"],["22:52","녹음을 끝내고 안으로 들어왔다"],["23:05","후드를 쓴 누군가가 테라스로 나가는 걸 창 너머로 봤다"]],
+  know:["테라스 화로는 저녁 내내 꺼져 있었다.","살인은 하지 않았다. 소송 건은 증거가 나오면 인정해야 한다."],
+  item:"녹음기 22:31~22:52 오하린 인터뷰. 중간에 \"어, 불이 다 꺼졌네요\". 취재수첩에 \"3년 전 소송. 이번엔 안 진다\"."},
+ {name:"백유나",age:24,job:"인턴",pub:"입사 석 달 된 인턴. 윤세라와 같은 방을 쓴다.",
+  secret:"대표는 당신의 외삼촌입니다. 10년 전 창업 때 어머니의 지분을 헐값에 넘겨받았고, 그 뒤 집안이 기울었습니다. 그 증거를 찾으려고 신분을 숨기고 입사했습니다.",
+  tl:[["18:30","대표가 따로 불러 \"뒤지고 다니는 거 안다. 인턴 끝나면 나가라\"고 했다",true],["20:00","만찬. 흰 운동화를 신고 단체사진을 찍었다"],["22:30","203호"],["22:33","옆방 201호 문이 열리고 누가 뒷계단 쪽으로 가는 소리를 들었다"],["22:35","정전. 윤세라와 복도 끝 리넨실에서 초를 찾았다"],["22:38","촛불을 들고 둘이 셀카를 찍었다"],["22:47","201호 문이 다시 닫히는 소리를 들었다"]],
+  know:["내 운동화는 235mm이고 오늘 지하에 내려간 적이 없다.","살인은 하지 않았다. 외삼촌과의 일은 증거가 나오면 인정해야 한다."],
+  item:"휴대폰 22:38 윤세라와 촛불 든 셀카. 흰 운동화 235mm, 밑창이 깨끗하다. 가방에 10년 전 지분 양도 계약서 사본(양수인 한도윤)."},
+ {name:"노경석",age:55,job:"고문 변호사",pub:"대표의 대학 선배이자 루멘 법률 고문.",
+  secret:"매각 실무를 다 해 줬는데 대표가 오늘 성공보수를 절반으로 깎고 매각 뒤 고문 계약도 끝내겠다고 했습니다. 30년 선후배 사이에 심하게 다퉜습니다. 서지안 해임 통보서는 당신이 썼습니다.",
+  tl:[["오후","서지안 해임 통보서 초안을 완성했다"],["17:00","대표가 성공보수를 절반으로 깎겠다고 했다. 크게 다퉜다",true],["만찬 전","대표가 \"오늘 밤 지안이에게 직접 통보하겠다. 아직 모른다\"고 했다"],["22:05","거실에서 민태호, 차도현과 위스키"],["22:35","정전. 거실에 셋이 계속 있었다"],["23:10","민태호가 \"화장실\" 하며 먼저 일어났다"]],
+  know:["매각 계약서에 CTO 몫은 없다.","살인은 하지 않았다. 보수 다툼은 증거가 나오면 인정해야 한다."],
+  item:"매각 계약서(대표 몫 60억, CTO 몫 없음)와 서지안 해임 통보서 초안. 대표의 자필 메모 \"성공보수 50% 조정, 고문 계약 종료\"."}
+];
+const PLACES = ["서재","지하 보일러실","뒷계단","2층 복도","관리실","거실","주방","테라스","현관","주차장"];
+const PDESC = ["사건 현장","배전함이 있는 곳","지하에서 2층까지","객실 앞","CCTV와 열쇠","벽난로와 소파","뒷계단 입구 옆","화로와 의자","신발장","대표의 차"];
+/* p 장소, r 차수, a 관련 인물 */
+const CLUES = [
+ {p:0,r:1,a:[0],t:"혈흔이 묻은 10주년 기념 크리스털 트로피. 지문은 닦였다. 흉기다."},
+ {p:0,r:1,a:[2,4],t:"책상 위 찻잔 두 개. 하나에 립스틱 자국이 있다."},
+ {p:0,r:1,a:[1],t:"감사 메모 한 장 \"민태호 이사 법인자금 유용 3억 2천\". 옆에 서류 봉투가 놓였던 자국만 남았다."},
+ {p:0,r:1,a:[4],t:"금고가 열려 있다. USB 케이스만 비었고 현금은 그대로다."},
+ {p:0,r:2,a:[0],t:"대표의 스마트워치. 심박 기록이 22:41에 끊겼다. 정전 한가운데다."},
+ {p:0,r:2,a:[0,6],t:"대표의 휴대폰. 22:24 차도현에게 문자, 22:28 배우자와 통화, 22:30 서지안에게 \"회의 끝나는 대로 서재로 와요\"."},
+ {p:0,r:2,a:[3],t:"책상 서랍 속 협박장. 신문 글자를 오려 붙였다. \"산장을 건드리면 후회한다\"."},
+ {p:1,r:1,a:[0,3],t:"메인 차단기는 과부하 표시 없이 손으로 내려진 흔적이 있다. 손잡이에 흰 가루(탄산마그네슘)."},
+ {p:1,r:2,a:[0,3],t:"덜 마른 붉은 페인트 바닥에 운동화 자국 240mm. 그 위를 밟고 지나간 장화 자국 275mm."},
+ {p:2,r:1,a:[0,5],t:"뒷계단은 지하, 1층 주방 옆과 서재 뒷문, 2층 201호 옆을 잇는다. 주방 쪽 문 손잡이에 흰 가루."},
+ {p:2,r:2,a:[0],t:"1층 계단참에 떨어진 서류 클립과 찢긴 종이 귀퉁이. \"…해임…\" 두 글자가 보인다."},
+ {p:3,r:1,a:[0],t:"방 배정표: 201 서지안, 202 오하린, 203 윤세라·백유나, 204 민태호. 201호 문 앞 클라이밍 가방의 초크백이 열려 있다."},
+ {p:4,r:1,a:[0],t:"CCTV 22:34. 지하 계단으로 가는 뒷모습. 후드를 썼고 흰 운동화를 신었다. 22:35부터 화면이 꺼졌다."},
+ {p:4,r:2,a:[1],t:"CCTV 23:12. 민태호가 서재로 들어가 23:19에 봉투를 들고 나온다."},
+ {p:5,r:1,a:[0,8],t:"만찬 단체사진(20:10). 흰 운동화를 신은 사람은 서지안과 백유나 둘뿐이다."},
+ {p:5,r:2,a:[0],t:"공유기 기록. 22:35~22:50 모든 접속이 끊겼다. '지안-노트북'의 화상회의는 그보다 먼저인 22:33에 끝났다."},
+ {p:6,r:1,a:[4],t:"찻주전자 옆 수면유도제 빈 포장 한 알. 처방 이름은 한도윤."},
+ {p:7,r:1,a:[0],t:"저녁 내내 꺼져 있던 화로의 재가 아직 따뜻하다. 23시 이후 누가 불을 피웠다."},
+ {p:7,r:2,a:[0],t:"재 속에 타다 남은 종이. \"특허 명의 변경 신청… 발명자 서지안 → 권리자 한도윤\"."},
+ {p:8,r:1,a:[3,5],t:"신발장에 검은 작업 장화 275mm와 조리화 270mm."},
+ {p:8,r:2,a:[0],t:"신발장 맨 아래칸 구석의 흰 운동화 240mm. 밑창에 붉은 페인트. 201호 슬리퍼 자리만 비어 있다."},
+ {p:9,r:1,a:[5],t:"대표 차 뒷바퀴가 펑크 났다. 옆면에 칼자국. 주방 뒷문에서 차까지 눈에 반쯤 덮인 발자국."},
+ {p:9,r:2,a:[5],t:"차 밑에 주방 과도. 혈흔은 없다. 블랙박스 21:42에 조리복 입은 사람이 바퀴 옆에 쪼그려 앉는다."}
+];
+const ITEM_ALSO = {7:[2],8:[4]};   // 녹음기는 오하린, 셀카는 윤세라와도 관련
+const PHONES = [
+ {name:"정미경",who:"대표의 배우자 · 서울",a:[0],t:"22:28에 남편과 2분 통화했다. \"지안이한테 지금 말할 거야. 곧 내려온대\"라고 했다. 목소리는 평소와 같았다."},
+ {name:"고영수",who:"마을 제설 기사",a:[3],t:"21:30에 산장 길을 마지막으로 치웠다. 이후 오르내린 차는 없다. 낮에 강민재가 \"사장한테 편지 한 통 보냈다\"고 했다."}
+];
+const PHASES = [
+ {name:"스토리 · 역할 확인",min:7,guide:"'내 역할'에서 스토리 카드, 내 인물, 내 단서를 읽고 '메모'에서 내 타임라인을 확인합니다. 화면은 보여주지 않습니다."},
+ {name:"알리바이 브리핑",min:10,guide:"1번 자리부터 돌아가며 이름, 직함, 그날 밤 어디서 뭘 했는지 1분씩 말합니다."},
+ {name:"1차 현장 조사",min:6,guide:"'맵'에서 방을 눌러 단서를 찾습니다. 횟수가 적으니 어디를 볼지 골라야 합니다. 찾은 단서를 보여줄지는 각자 정합니다."},
+ {name:"1차 토론 · 투표",min:10,guide:"단서를 꺼내 놓고 추궁합니다. 끝나면 1번 자리 폰의 이 화면 아래에서 비밀투표를 모읍니다. 득표수만 공개됩니다."},
+ {name:"2차 조사",min:6,guide:"조사 횟수가 다시 생깁니다. 장소의 숨은 단서, 다른 사람의 소지품, 전화 참고인이 풀립니다."},
+ {name:"최종 토론 · 투표",min:12,guide:"마지막 토론 뒤 최종 투표. 범인이 단독 최다 득표여야 검거입니다."},
+ {name:"진상 공개",min:0,guide:"아래에서 사건의 전말을 확인합니다."}
+];
+const TRUTH = [
+ "범인은 CTO 서지안.",
+ "오후 4시, 서재 책상에서 자신의 해임 안건과 특허 명의 변경 서류를 봤다. 22:30 대표의 호출을 받고, 통보받기 전에 끝내기로 했다.",
+ "22:33 회의를 끊고 뒷계단으로 지하에 내려가 22:35 차단기를 내렸다. 초크 묻은 손이 흰 가루를 남겼고, 덜 마른 페인트에 240mm 운동화 자국이 찍혔다.",
+ "22:41 서재에서 트로피로 대표를 쳤다. 서류를 챙겨 뒷계단으로 올라가다 요리사의 팔을 짚었고, 23:05 테라스 화로에서 서류를 태웠다.",
+ "\"23시까지 화상회의\"라는 알리바이는 노트북과 공유기 기록(22:33 종료)으로 깨진다.",
+ "곁사건: 금고의 USB는 윤세라가 21:36에 꺼냈다. 협박장은 강민재가 보냈다. 타이어는 장현우가 21:42에 찔렀다. 민태호는 23:12에 시신을 먼저 보고도 감사 봉투만 챙겨 나왔다. 넷 다 살인과는 무관하다.",
+ "열 명 모두 대표와 틀어져 있었다. 편지를 3년 붙잡힌 오하린, 정리 명단에 오른 윤세라, 가격 인상 통보를 받은 차도현, 소송당했던 임수빈, 어머니 지분을 빼앗긴 조카 백유나, 보수가 깎인 노경석까지. 하지만 손을 댄 사람은 서지안 하나다."
+];
+
+/* ===== 상태 ===== */
+const $ = (s,r)=>(r||document).querySelector(s);
+let S = null;            // {code,n,seat,phase,found[],fresh[],tok:{1,2},votes:{},seg,card}
+let tab = "role", perm = [], timer = {left:0,id:null}, ballot = null, armed = "";
+
+function seedOf(str){let h=2166136261;for(const ch of str){h^=ch.charCodeAt(0);h=Math.imul(h,16777619);}return h>>>0;}
+function rng(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function makePerm(code,n){const r=rng(seedOf(code+"#"+n)),a=[...Array(n).keys()];for(let i=n-1;i>0;i--){const j=Math.floor(r()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+const KEY = "byeolmaru2:";
+const key = ()=>KEY+S.code+":"+S.n+":"+S.seat;
+function save(){try{localStorage.setItem(key(),JSON.stringify(S));}catch(e){}}
+function load(code,n,seat){try{const v=JSON.parse(localStorage.getItem(KEY+code+":"+n+":"+seat));if(v&&v.code===code)return v;}catch(e){}return null;}
+const myRole = ()=>perm[S.seat-1];
+const seatOfRole = r=>{const i=perm.indexOf(r);return i<0?0:i+1;};
+const tokMax = ()=>S.n<=6?3:2;
+const round = ()=>S.phase===2?1:S.phase===4?2:0;
+
+/* ===== 입장 ===== */
+function fillSeats(){const n=+$("#fN").value,sel=$("#fSeat"),cur=+sel.value||1;sel.innerHTML="";for(let i=1;i<=n;i++){const o=document.createElement("option");o.textContent=i;sel.appendChild(o);}sel.value=Math.min(cur,n);}
+$("#fN").addEventListener("change",fillSeats);fillSeats();
+$("#joinForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const code=$("#fCode").value.trim(),n=+$("#fN").value,seat=+$("#fSeat").value;
+  if(!/^\d{3,6}$/.test(code)){$("#joinErr").textContent="방 코드는 숫자 3~6자리로 정해서 모두 똑같이 넣으세요.";return;}
+  S=load(code,n,seat)||{code,n,seat,phase:0,found:[],fresh:[],tok:{1:0,2:0},votes:{},seg:0,card:0,notes:[],memo:""};
+  S.notes=S.notes||[];S.board=S.board||{};if(S.seg>3)S.seg=0;
+  perm=makePerm(code,n);save();
+  $("#gate").style.display="none";$("#app").style.display="block";
+  tab=S.phase===0?"role":"map";render();connect();
+});
+
+/* ===== 실시간 공유: Supabase ===== */
+const SB_URL="https://cwoehuzuzunqhosnkrsi.supabase.co";
+const SB_KEY="sb_publishable_zWzg51rU0my1lDIBSezWWQ_w3QAM4iG";   // 공개용 publishable 키. secret 키는 절대 넣지 않는다
+let sb=null, chan=null, net="wait", peerN=1, openClue="";
+const validId=id=>/^[cit]\d{1,2}$/.test(id)&&(id[0]==="c"?+id.slice(1)<CLUES.length:id[0]==="i"?+id.slice(1)<ROLES.length:+id.slice(1)<PHONES.length);
+function soft(){if(tab==="clue"||tab==="map"||tab==="flow"){const y=window.scrollY||0;render();window.scrollTo(0,y);}else{const t=$("#tabBar");if(t)t.innerHTML=tabHTML();const f=$("#flowBtn");if(f)f.textContent=(S.phase+1)+"/7 "+PHASES[S.phase].name+" ›";}}
+function addShared(row){if(!row||!validId(row.clue)||row.clue in S.board)return false;const s=+row.seat;S.board[row.clue]=Number.isInteger(s)&&s>=1&&s<=10?s:0;return true;}
+function applyPhase(p){p=+p;if(!Number.isInteger(p)||p<0||p>6||p===S.phase)return;S.phase=p;S.fresh=[];armed="";stopTimer();save();}
+async function pullAll(){
+  const a=await sb.from("mm_shared").select("clue,seat").eq("room",S.code);
+  if(a.error)throw a.error;(a.data||[]).forEach(addShared);
+  await sb.from("mm_room").upsert({room:S.code},{onConflict:"room",ignoreDuplicates:true});
+  const r=await sb.from("mm_room").select("phase").eq("room",S.code).maybeSingle();
+  if(r.data)applyPhase(r.data.phase);
+  save();
+}
+function pushBoard(id){if(sb)sb.from("mm_shared").insert({room:S.code,clue:id,seat:S.seat}).then(()=>{},()=>{});}
+function pushPhase(){if(sb)sb.from("mm_room").update({phase:S.phase,updated_at:new Date().toISOString()}).eq("room",S.code).then(()=>{},()=>{});}
+async function connect(){
+  try{
+    if(!window.supabase||!SB_KEY||SB_KEY.indexOf("__")===0){net="none";soft();return;}
+    sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:false}});
+    await pullAll();
+    chan=sb.channel("room-"+S.code,{config:{presence:{key:"seat-"+S.seat+"-"+Math.random().toString(36).slice(2,7)}}});
+    chan.on("postgres_changes",{event:"INSERT",schema:"public",table:"mm_shared",filter:"room=eq."+S.code},p=>{if(addShared(p.new)){save();soft();}})
+        .on("postgres_changes",{event:"UPDATE",schema:"public",table:"mm_room",filter:"room=eq."+S.code},p=>{applyPhase(p.new&&p.new.phase);soft();})
+        .on("presence",{event:"sync"},()=>{peerN=Math.max(Object.keys(chan.presenceState()).length,1);soft();})
+        .subscribe(st=>{
+          if(st==="SUBSCRIBED"){net="on";chan.track({seat:S.seat});pullAll().then(soft,()=>{});}
+          else if(st==="CHANNEL_ERROR"||st==="TIMED_OUT"||st==="CLOSED"){net="wait";}
+          soft();
+        });
+  }catch(e){net="none";soft();}
+}
+
+/* ===== 화면 ===== */
+const esc = s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const TABS=[["map","맵"],["clue","단서"],["role","내 역할"],["memo","메모"]];
+const SEGS=["스토리","내 인물","내 단서","인물들"];
+function render(){
+  const me=ROLES[myRole()];
+  $("#whoAmI").textContent=me.name;
+  const fb=$("#flowBtn");fb.textContent=(S.phase+1)+"/7 "+PHASES[S.phase].name+" ›";fb.setAttribute("aria-pressed",tab==="flow");
+  $("#tabBar").innerHTML=tabHTML();
+  $("#view").innerHTML=({flow:viewFlowAll,map:viewMap,clue:viewClue,role:viewRole,memo:viewMemo})[tab]();
+  window.scrollTo(0,0);
+}
+function tabHTML(){const nc=new Set(S.found.concat(Object.keys(S.board).filter(validId))).size;return TABS.map(([id,t])=>`<button data-tab="${id}" aria-selected="${tab===id}">${t}${id==="clue"&&nc?` <span class="sub">${nc}</span>`:""}</button>`).join("");}
+function confirmBtn(id,label,cls){return `<button class="btn ${cls||""}" data-act="${id}">${armed===id?"한 번 더 누르면 실행":label}</button>`;}
+const fmt=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
+
+function viewFlowAll(){ if(ballot)return viewVote(); return viewFlow()+viewVote(); }
+function viewFlow(){
+  const p=PHASES[S.phase];
+  let h=`<p class="note">방 ${esc(S.code)} · ${S.n}명 · ${S.seat}번 자리</p><section class="paper"><span class="stamp">${S.phase+1}/7</span><h4 style="margin-top:0">지금 단계</h4><h3>${p.name}</h3><p style="margin-top:8px">${p.guide}</p></section>`;
+  if(p.min){h+=`<section class="card"><div class="row" style="justify-content:space-between"><div><div class="sub">권장 ${p.min}분</div><div class="timer" id="clock">${fmt(timer.left||p.min*60)}</div></div><button class="btn ghost" data-act="timer">${timer.id?"멈춤":"타이머 시작"}</button></div></section>`;}
+  h+=`<section class="card"><ol class="steps">`+PHASES.map((x,i)=>`<li class="${i<S.phase?"done":i===S.phase?"now":""}"><span>${i+1}</span><span>${x.name}</span><span class="sub">${x.min?x.min+"분":""}</span></li>`).join("")+`</ol>
+   <div class="row" style="margin-top:12px">${S.phase<6?confirmBtn("next","다음 단계로 넘기기"):""}${S.phase>0?`<button class="btn ghost" data-act="prev">이전 단계</button>`:""}</div>
+   <p class="note" style="margin-top:10px">${net==="on"?"누가 넘기면 연결된 모든 폰이 같이 넘어갑니다. 1번 자리가 넘기는 걸로 정해 두세요.":"이 폰은 연결되지 않아 단계가 따로 넘어갑니다. 1번 자리가 \"넘깁니다\" 하면 같이 누르세요."}</p></section>`;
+  if(S.phase===6){h+=`<section class="paper"><span class="stamp">진상</span><h3>사건의 전말</h3>${TRUTH.map((t,i)=>`<p style="margin-top:8px${i?"":";font-weight:600"}">${t}</p>`).join("")}</section>`;}
+  return h;
+}
+
+/* ----- 맵 ----- */
+const ROOMS=[
+ [110,44,50,30,"뒷계단","",2,"stair"],[160,44,140,30,"2층 복도","",3,""],[300,44,60,30,"리넨실","",-1,""],
+ [110,74,60,50,"201","서지안",-1,""],[170,74,60,50,"202","오하린",-1,""],[230,74,65,50,"203","세라·유나",-1,""],[295,74,65,50,"204","민태호",-1,""],
+ [20,170,250,30,"주차장","",9,"out"],[20,200,90,50,"주방","",6,""],[110,200,50,50,"뒷계단","",2,"stair"],[160,200,110,50,"서재","사건 현장",0,"scene"],[270,200,90,50,"관리실","CCTV",4,""],
+ [20,250,340,26,"1층 복도","",-1,""],[20,276,90,50,"현관","신발장",8,""],[110,276,250,50,"거실","",5,""],[110,326,250,30,"테라스","",7,"out"],
+ [110,402,50,44,"뒷계단","",2,"stair"],[160,402,140,44,"보일러실","배전함",1,""]
+];
+function restAt(p,rd){return CLUES.filter((c,i)=>c.p===p&&c.r<=rd&&!S.found.includes("c"+i)).length;}
+function mapSVG(rd,left){
+  let s=`<svg class="map" viewBox="0 0 380 460" role="group" aria-label="별마루 산장 평면도"><text class="fl" x="110" y="32">2층</text><text class="fl" x="20" y="158">1층</text><text class="fl" x="110" y="390">지하</text>`;
+  ROOMS.forEach(r=>{
+    const [x,y,w,h,name,sub,p,kind]=r,rest=p>=0&&rd?restAt(p,rd):0,can=rest>0&&left>0;
+    const cy=y+h/2,two=sub&&h>=44;
+    s+=`<g class="rm ${kind} ${p<0?"inert":""} ${rd&&p>=0&&!can?"dim":""} ${can?"can":""}" ${can?`data-place="${p}" tabindex="0" role="button" aria-label="${name} 조사, 단서 ${rest}개 남음"`:""}>
+      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3"/><text class="nm" x="${x+w/2}" y="${two?cy-8:cy}">${name}</text>${two?`<text class="sb" x="${x+w/2}" y="${cy+10}">${sub}</text>`:""}
+      ${can?`<circle cx="${x+w-11}" cy="${y+11}" r="8"/><text class="ct" x="${x+w-11}" y="${y+11}">${rest}</text>`:""}</g>`;
+  });
+  return s+`</svg>`;
+}
+function viewMap(){
+  const rd=round(),max=rd?tokMax():0,left=rd?max-S.tok[rd]:0;
+  let h=rd?`<section class="card"><div class="row" style="justify-content:space-between"><h3>${rd}차 조사</h3><span class="pill ${left?"on":""}">남은 횟수 ${left} / ${max}</span></div><p class="sub">붉은 숫자가 붙은 곳을 누르면 횟수 1회를 쓰고 단서 하나를 얻습니다.</p></section>`
+    :`<p class="note">${S.phase<2?"지금은 둘러보기만 됩니다. '1차 현장 조사' 단계가 되면 방을 눌러 조사할 수 있습니다.":"조사는 끝났습니다. 찾은 단서는 '단서' 탭에 있습니다."}</p>`;
+  h+=mapSVG(rd,left);
+  h+=`<div class="row legend"><span><i class="lg scene"></i>사건 현장</span><span><i class="lg stair"></i>뒷계단(지하~2층)</span><span><i class="lg out"></i>실외</span></div>`;
+  if(S.fresh.length){const c=clueOf(S.fresh[0]);h+=`<div class="clue new"><em>방금 찾은 단서 · ${c[0]}</em>${c[1]}</div>`;}
+  if(rd===2){
+    h+=`<h3 style="font-size:17px;margin-top:6px">소지품 수색</h3><div class="grid2">`+ROLES.map((r,i)=>{
+      const got=S.found.includes("i"+i),mine=i===myRole();
+      return `<button class="place" data-item="${i}" ${left&&!got&&!mine?"":"disabled"}><b>${r.name}</b><small>${mine?"내 소지품":got?"수색 완료":r.job}</small></button>`;}).join("")+`</div>`;
+    h+=`<h3 style="font-size:17px;margin-top:6px">전화 걸기</h3><div class="grid2">`+PHONES.map((p,i)=>{
+      const got=S.found.includes("t"+i);
+      return `<button class="place" data-phone="${i}" ${left&&!got?"":"disabled"}><b>${p.name}</b><small>${got?"통화 완료":p.who}</small></button>`;}).join("")+`</div>`;
+  }
+  return h;
+}
+
+/* ----- 단서 ----- */
+function clueOf(id){
+  const k=+id.slice(1);
+  if(id[0]==="i")return [ROLES[k].name+"의 소지품",ROLES[k].item];
+  if(id[0]==="t")return [PHONES[k].name+"와의 통화",PHONES[k].t];
+  return [PLACES[CLUES[k].p],CLUES[k].t];
+}
+function viewClue(){
+  const st=net==="on"?`<span class="pill on">실시간 공유 연결됨 · ${peerN}명</span>`:net==="wait"?`<span class="pill">실시간 공유 연결 중</span>`:`<span class="pill">실시간 공유 연결 안 됨</span>`;
+  let h=`<section class="card"><div class="row" style="justify-content:space-between"><h3>내가 가진 단서 ${S.found.length}개</h3>${st}</div><p class="sub">단서를 누르면 공유할지 정할 수 있습니다. 공유하면 모든 참가자의 '단서' 탭에 뜨고 되돌릴 수 없습니다.</p>${net==="none"?`<p class="sub" style="margin-top:6px">이 폰은 다른 폰과 연결되지 않았습니다. 공유하려면 화면을 직접 보여주세요.</p>`:""}</section>`;
+  if(!S.found.length)h+=`<p class="note">아직 찾은 단서가 없습니다. 조사 단계에 '맵'에서 방을 눌러 찾습니다.</p>`;
+  S.found.slice().reverse().forEach(id=>{const c=clueOf(id),sh=id in S.board,op=openClue===id;
+    h+=`<button class="clue asbtn ${S.fresh.includes(id)?"new":""}" data-open="${id}" aria-expanded="${op}"><em>${c[0]} · ${sh?"공유됨":"나만 봄"}</em>${c[1]}</button>`;
+    if(op)h+=`<div class="row act">${sh?`<span class="sub">모든 참가자에게 공유된 단서입니다.</span>`:net==="none"?`<span class="sub">연결이 안 되어 공유할 수 없습니다.</span>`:`<button class="btn" data-act="share" data-id="${id}">${armed==="share"?"한 번 더 누르면 공유됩니다":"모든 참가자에게 공유"}</button><button class="btn ghost" data-open="${id}">공유 안 함</button>`}</div>`;
+  });
+  const ids=Object.keys(S.board).filter(validId);
+  h+=`<h3 style="font-size:17px;margin-top:10px">공유된 단서 <span class="sub">${ids.length}개</span></h3>`;
+  if(!ids.length)h+=`<p class="note">아직 아무도 단서를 공유하지 않았습니다.</p>`;
+  ids.forEach(id=>{const c=clueOf(id),s=S.board[id],who=s>=1&&s<=S.n?s+"번 자리 "+ROLES[perm[s-1]].name:"누군가";
+    h+=`<div class="clue shared"><em>${c[0]} · ${who} 공유</em>${c[1]}</div>`;});
+  return h;
+}
+
+/* ----- 내 역할 ----- */
+function myClues(){
+  const me=myRole(),out=[];
+  CLUES.forEach(c=>{if(c.a.includes(me))out.push([PLACES[c.p]+" · "+c.r+"차 조사",c.t]);});
+  out.push(["내 소지품 · 2차 조사",ROLES[me].item]);
+  Object.keys(ITEM_ALSO).forEach(k=>{if(ITEM_ALSO[k].includes(me))out.push([ROLES[k].name+"의 소지품 · 2차 조사",ROLES[k].item]);});
+  PHONES.forEach(p=>{if(p.a.includes(me))out.push(["전화 참고인 "+p.name+" · 2차 조사",p.t]);});
+  return out;
+}
+function viewRole(){
+  const r=ROLES[myRole()],seg=S.seg||0;
+  let h=`<div class="segs" role="tablist">`+SEGS.map((s,i)=>`<button data-seg="${i}" aria-selected="${seg===i}">${s}</button>`).join("")+`</div>`;
+  if(seg===0){
+    const i=S.card||0,c=STORY[i];
+    h+=`<section class="paper story"><span class="stamp">${i+1}/${STORY.length}</span><h4 style="margin-top:0">스토리 카드</h4><h3>${c.h}</h3>${c.p.map(t=>`<p>${t}</p>`).join("")}</section>
+     <div class="row" style="justify-content:space-between"><button class="btn ghost" data-act="cardPrev" ${i?"":"disabled"}>이전 카드</button>
+     ${i<STORY.length-1?`<button class="btn" data-act="cardNext">다음 카드</button>`:`<button class="btn" data-seg="1">내 인물 보기</button>`}</div>
+     <p class="note">스토리 카드는 모두에게 똑같이 보입니다.</p>`;
+  }else if(seg===1){
+    h+=`<section class="paper"><span class="stamp">${r.culprit?"범인":"대외비"}</span>
+     <h4 style="margin-top:0">${S.seat}번 자리의 인물</h4><h3>${r.name} <span style="font-size:15px;font-weight:400">(${r.age})</span></h3><p>${r.job}</p>
+     <h4>모두가 아는 나</h4><p>${r.pub}</p>
+     <h4>나만 아는 비밀</h4><p>${r.secret}</p>
+     <h4>${r.culprit?"버티는 법":"기억해 둘 것"}</h4><ul>${r.know.map(t=>`<li>${t}</li>`).join("")}</ul></section>
+     <p class="note">${r.culprit?"당신만 거짓말을 할 수 있습니다. 최종 투표에서 단독 최다 득표만 피하면 이깁니다.":"당신은 살인범이 아닙니다. 거짓말은 안 되지만, 묻지 않은 비밀은 먼저 꺼내지 않아도 됩니다."}</p>
+     <div class="row" style="justify-content:flex-end"><button class="btn" data-seg="2">내 단서 보기</button></div>`;
+  }else if(seg===2){
+    const cs=myClues();
+    h+=`<section class="card"><h3>나와 관련된 단서 ${cs.length}개</h3><p class="sub">다른 사람이 조사하다 찾을 수 있는 것들입니다. 나오면 뭐라고 설명할지 미리 생각해 두세요.</p></section>`
+     +cs.map(c=>`<div class="clue"><em>${c[0]}</em>${c[1]}</div>`).join("")
+     +`<div class="row" style="justify-content:flex-end"><button class="btn" data-tab="memo">메모에서 내 타임라인 보기</button></div>`;
+  }else h+=viewPeople();
+  return h;
+}
+function viewPeople(){
+  let h=`<p class="note">인원이 10명보다 적으면 남는 인물은 자리에 없는 참고인입니다. 참고인의 진술은 누구나 볼 수 있고 거짓이 없습니다.</p>`;
+  ROLES.forEach((r,i)=>{
+    const seat=seatOfRole(i),mine=i===myRole();
+    const badge=mine?`<span class="pill me">나</span>`:seat?`<span class="pill on">${seat}번 자리</span>`:`<span class="pill">참고인</span>`;
+    h+=`<details class="card"><summary><b>${r.name} <span class="sub">${r.age} · ${r.job}</span></b>${badge}</summary><p>${r.pub}</p>`;
+    if(!seat){h+=`<p class="sub" style="margin-top:10px">참고인 진술</p>`+r.tl.filter(e=>!e[2]).map(e=>`<p>${e[0]} ${e[1]}</p>`).join("")+r.know.map(t=>`<p>${t}</p>`).join("");}
+    h+=`</details>`;
+  });
+  PHONES.forEach((p,i)=>{
+    const got=S.found.includes("t"+i);
+    h+=`<details class="card"><summary><b>${p.name} <span class="sub">${p.who}</span></b><span class="pill">전화 참고인</span></summary><p>${got?p.t:"2차 조사 때 '맵' 아래에서 전화를 걸면 진술을 들을 수 있습니다."}</p></details>`;
+  });
+  return h;
+}
+
+/* ----- 메모: 타임라인 정리 ----- */
+const WORD_T={"지난주":-2000,"낮":720,"오후":900,"만찬 전":1170};
+function tKey(t){const m=/^(\d{1,2}):(\d{2})$/.exec(t);return m?(+m[1])*60+(+m[2]):(t in WORD_T?WORD_T[t]:5000);}
+function viewMemo(){
+  const r=ROLES[myRole()];
+  const rows=r.tl.map(e=>({t:e[0],who:r.name,x:e[1],mine:true}))
+    .concat((S.notes||[]).map((n,i)=>({t:n.t,who:n.who,x:n.x,i})));
+  rows.sort((a,b)=>tKey(a.t)-tKey(b.t));
+  let h=`<section class="card"><h3>타임라인 정리</h3><p class="sub">내 행적은 자동으로 들어 있습니다. 다른 사람의 진술이나 단서에서 알게 된 시각을 더해 그날 밤을 맞춰 보세요.</p>
+   <form id="noteForm" class="noteform"><label for="nT">시각<input id="nT" inputmode="numeric" placeholder="22:41" maxlength="5" autocomplete="off"></label>
+   <label for="nW">누구<select id="nW">${["한도윤(대표)"].concat(ROLES.map(x=>x.name),["기타"]).map(n=>`<option>${n}</option>`).join("")}</select></label>
+   <label for="nX" class="wide">내용<input id="nX" placeholder="예: 서재에서 나옴" maxlength="80" autocomplete="off"></label>
+   <button class="btn wide" type="submit">타임라인에 추가</button><p class="err wide" id="noteErr" style="color:var(--seal-soft)"></p></form></section>
+   <ol class="tl">`+rows.map(e=>`<li class="${e.mine?"mine":""}"><time>${esc(e.t)} <span class="pill ${e.mine?"me":""}">${e.mine?"나":esc(e.who)}</span></time><span>${esc(e.x)}</span>${e.mine?"":`<button class="del" data-del="${e.i}" aria-label="이 메모 지우기">지우기</button>`}</li>`).join("")+`</ol>
+   <section class="card"><h3>자유 메모</h3><label for="freeMemo" class="sub">의심 가는 점, 물어볼 것</label><textarea id="freeMemo" rows="5" placeholder="예: 201호 불이 먼저 꺼졌다는데 왜?">${esc(S.memo||"")}</textarea><p class="note">메모는 이 폰에만 저장됩니다.</p></section>`;
+  return h;
+}
+
+/* ----- 투표 ----- */
+function viewVote(){
+  const vr=S.phase===3?1:S.phase===5?2:0;
+  let h="";
+  if(ballot){
+    if(ballot.cover){return `<section class="card cover"><p class="sub">${ballot.round===1?"1차":"최종"} 투표 · ${ballot.i+1} / ${S.n}</p><h3>${ballot.i+1}번 자리 차례</h3><p>${ROLES[perm[ballot.i]].name} 님에게 폰을 넘기세요.</p><p style="margin-top:16px"><button class="btn" data-act="uncover">내가 ${ballot.i+1}번 자리입니다</button></p></section>`;}
+    return `<section class="card"><p class="sub">${ballot.i+1}번 자리 · ${ROLES[perm[ballot.i]].name}</p><h3>범인이라고 생각하는 사람은?</h3><p class="sub">누르면 바로 기록되고 다음 사람 차례로 넘어갑니다.</p></section>
+     <div class="cands">${ROLES.map((r,i)=>i===perm[ballot.i]?"":`<button data-cand="${i}">${r.name}</button>`).join("")}</div>`;
+  }
+  if(vr&&!S.votes[vr]){
+    h+=`<section class="card"><h3>${vr===1?"1차 투표":"최종 투표"} 모으기</h3><p>폰 한 대로 모읍니다. 보통 1번 자리 폰을 씁니다. 1번부터 차례로 폰을 넘겨받아 비밀로 한 표씩 누릅니다.</p><p style="margin-top:12px"><button class="btn" data-act="startVote">이 폰으로 투표 시작</button></p></section>`;
+  }
+  [2,1].forEach(r=>{ if(S.votes[r]) h+=tally(r); });
+  if(S.votes[1]||S.votes[2])h+=`<p class="note">결과는 투표를 모은 폰에만 남습니다. 다 같이 이 화면을 보세요.</p>`;
+  return h;
+}
+function tally(r){
+  const c=Array(10).fill(0);S.votes[r].forEach(v=>c[v]++);
+  const mx=Math.max(...c),tops=c.map((x,i)=>x===mx?i:-1).filter(i=>i>=0);
+  let h=`<section class="card"><h3>${r===1?"1차 투표 결과":"최종 투표 결과"}</h3>`;
+  if(r===2){const win=tops.length===1&&ROLES[tops[0]].culprit;
+    h+=`<p class="verdict" style="color:${win?"var(--ok)":"var(--seal-soft)"}">${win?"검거 성공":"범인이 빠져나갔습니다"}</p><p class="sub">${tops.length>1?"최다 득표가 갈렸습니다. ":""}${win?"탐정들의 승리입니다.":"범인의 승리입니다."} 마지막 단계로 넘기면 전말이 나옵니다.</p>`;}
+  h+=`<div style="display:grid;gap:6px;margin-top:10px">`+c.map((x,i)=>x?`<div class="bar"><span>${ROLES[i].name}</span><i style="width:${x/mx*100}%"></i><span>${x}</span></div>`:"").join("")+`</div></section>`;
+  return h;
+}
+
+/* ===== 동작 ===== */
+function stopTimer(){if(timer.id)clearInterval(timer.id);timer={left:0,id:null};}
+function take(id){const rd=round();S.found.push(id);S.fresh=[id];S.tok[rd]++;save();render();}
+function act(b){
+  if(b.dataset.tab){const to=b.dataset.tab;if(tab==="clue"&&to!=="clue")S.fresh=[];tab=(to==="flow"&&tab==="flow")?"map":to;armed="";save();render();return;}
+  if(b.dataset.open!==undefined){openClue=openClue===b.dataset.open?"":b.dataset.open;armed="";const y=window.scrollY||0;render();window.scrollTo(0,y);return;}
+  if(b.dataset.act==="share"){const id=b.dataset.id;const y=window.scrollY||0;if(armed!=="share"){armed="share";render();window.scrollTo(0,y);return;}armed="";if(S.found.includes(id)&&!(id in S.board)){S.board[id]=S.seat;save();pushBoard(id);}openClue="";render();window.scrollTo(0,y);return;}
+  if(b.dataset.seg!==undefined){S.seg=+b.dataset.seg;save();render();return;}
+  const a=b.dataset.act,rd=round(),left=rd?tokMax()-S.tok[rd]:0;
+  if(a==="cardNext"){S.card=Math.min((S.card||0)+1,STORY.length-1);save();render();return;}
+  if(a==="cardPrev"){S.card=Math.max((S.card||0)-1,0);save();render();return;}
+  if(a==="next"){if(armed!=="next"){armed="next";render();return;}armed="";S.phase++;S.fresh=[];stopTimer();save();pushPhase();render();return;}
+  if(a==="prev"){armed="";S.phase--;stopTimer();save();pushPhase();render();return;}
+  if(a==="timer"){
+    if(timer.id){clearInterval(timer.id);timer.id=null;render();return;}
+    if(!timer.left)timer.left=PHASES[S.phase].min*60;
+    timer.id=setInterval(()=>{timer.left--;const c=$("#clock");if(c)c.textContent=fmt(Math.max(timer.left,0));if(timer.left<=0){clearInterval(timer.id);timer.id=null;timer.left=0;if(c)c.textContent="시간 종료";}},1000);
+    render();return;}
+  if(b.dataset.place!==undefined){
+    if(left<=0)return;const p=+b.dataset.place;
+    const i=CLUES.findIndex((c,k)=>c.p===p&&c.r<=rd&&!S.found.includes("c"+k));if(i<0)return;
+    take("c"+i);return;}
+  if(b.dataset.item!==undefined){
+    const i=+b.dataset.item;if(rd!==2||left<=0||i===myRole()||S.found.includes("i"+i))return;take("i"+i);return;}
+  if(b.dataset.phone!==undefined){
+    const i=+b.dataset.phone;if(rd!==2||left<=0||S.found.includes("t"+i))return;take("t"+i);return;}
+  if(b.dataset.del!==undefined){S.notes.splice(+b.dataset.del,1);save();render();return;}
+  if(a==="startVote"){ballot={round:S.phase===3?1:2,i:0,cover:true,v:[]};render();return;}
+  if(a==="uncover"){ballot.cover=false;render();return;}
+  if(b.dataset.cand!==undefined&&ballot){
+    ballot.v.push(+b.dataset.cand);ballot.i++;ballot.cover=true;
+    if(ballot.i>=S.n){S.votes[ballot.round]=ballot.v;ballot=null;save();}
+    render();return;}
+}
+document.addEventListener("click",e=>{const b=e.target.closest("button,[data-place]");if(b&&S&&b.getAttribute("type")!=="submit")act(b);});
+document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&S&&e.target.matches&&e.target.matches("g[data-place]")){e.preventDefault();act(e.target);}});
+document.addEventListener("submit",e=>{
+  if(e.target.id!=="noteForm")return;e.preventDefault();
+  let t=$("#nT").value.trim();const x=$("#nX").value.trim();
+  if(/^\d{3,4}$/.test(t))t=t.slice(0,-2)+":"+t.slice(-2);
+  if(!/^\d{1,2}:\d{2}$/.test(t)){$("#noteErr").textContent="시각을 22:41처럼 넣으세요.";return;}
+  if(!x){$("#noteErr").textContent="내용을 적으세요.";return;}
+  S.notes.push({t,who:$("#nW").value,x});save();render();
+});
+document.addEventListener("change",e=>{if(e.target.id==="freeMemo"&&S){S.memo=e.target.value.slice(0,2000);save();}});
+</script>
+</body>
+</html>
