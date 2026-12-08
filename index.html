@@ -257,6 +257,12 @@ button.hot{border-color:#ffe2ad;background:rgba(255,196,110,.16);box-shadow:0 0 
 .nbtl .del{background:none;border:0;padding:0;font:inherit;font-size:.82em;color:#8a7558;text-decoration:underline;cursor:pointer}
 .notebook textarea{display:block;width:100%;background:transparent;border:0;padding:0;margin:0;font:inherit;line-height:inherit;color:inherit;resize:none;border-radius:0}
 .notebook textarea::placeholder{color:#9b8a72}
+.clue.mc{display:grid;grid-template-columns:92px 1fr;gap:12px;align-items:start}
+.clue.mc:has(.mcimg.big){grid-template-columns:1fr}
+.mcimg{padding:0;border:1px solid rgba(60,40,20,.5);border-radius:4px;overflow:hidden;background:none;cursor:zoom-in;display:block;width:100%}
+.mcimg.big{cursor:zoom-out}
+.mcimg img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
+.mcimg.big img{aspect-ratio:auto;height:auto}
 </style>
 <div id="app">
   <header class="top"><span class="who" id="whoAmI"></span><button class="flowbtn" id="flowBtn" data-tab="flow" aria-pressed="false"></button></header>
@@ -550,10 +556,10 @@ function viewClue(){
 /* ----- 내 역할 ----- */
 function myClues(){
   const me=myRole(),out=[];
-  CLUES.forEach(c=>{if(c.a.includes(me))out.push([PLACES[c.p]+" · "+c.r+"차 조사",c.t]);});
-  out.push(["내 소지품 · 2차 조사",ROLES[me].item]);
-  Object.keys(ITEM_ALSO).forEach(k=>{if(ITEM_ALSO[k].includes(me))out.push([ROLES[k].name+"의 소지품 · 2차 조사",ROLES[k].item]);});
-  PHONES.forEach(p=>{if(p.a.includes(me))out.push(["전화 참고인 "+p.name+" · 2차 조사",p.t]);});
+  CLUES.forEach(c=>{if(c.a.includes(me))out.push([PLACES[c.p]+" · "+c.r+"차 조사",c.t,"c"+CLUES.indexOf(c)]);});
+  out.push(["내 소지품 · 2차 조사",ROLES[me].item,"i"+me]);
+  Object.keys(ITEM_ALSO).forEach(k=>{if(ITEM_ALSO[k].includes(me))out.push([ROLES[k].name+"의 소지품 · 2차 조사",ROLES[k].item,"i"+k]);});
+  PHONES.forEach(p=>{if(p.a.includes(me))out.push(["전화 참고인 "+p.name+" · 2차 조사",p.t,"t"+PHONES.indexOf(p)]);});
   return out;
 }
 function viewRole(){
@@ -576,7 +582,7 @@ function viewRole(){
   }else if(seg===2){
     const cs=myClues();
     h+=`<section class="card"><h3>나와 관련된 단서 ${cs.length}개</h3><p class="sub">다른 사람이 조사하다 찾을 수 있는 것들입니다. 나오면 뭐라고 설명할지 미리 생각해 두세요.</p></section>`
-     +cs.map(c=>`<div class="clue"><em>${c[0]}</em>${c[1]}</div>`).join("")
+     +cs.map(c=>`<div class="clue mc">${CIMG[c[2]]?`<button class="mcimg" data-zoom aria-label="그림 크게 보기"><img src="img/${c[2]}.jpg" alt="" loading="lazy"></button>`:""}<div><em>${c[0]}</em>${c[1]}</div></div>`).join("")
      +`<div class="row" style="justify-content:flex-end"><button class="btn" data-tab="memo">추리 탭에서 내 타임라인 보기</button></div>`;
   }else h+=viewPeople();
   return h;
@@ -714,7 +720,7 @@ function act(b){
     if(ballot.i>=S.n){S.votes[ballot.round]=ballot.v;ballot=null;save();}
     render();return;}
 }
-document.addEventListener("click",e=>{const b=e.target.closest("button,[data-place]");if(b&&S&&b.getAttribute("type")!=="submit")act(b);});
+document.addEventListener("click",e=>{const b=e.target.closest("button,[data-place]");if(b&&b.hasAttribute("data-zoom")){b.classList.toggle("big");return;}if(b&&S&&b.getAttribute("type")!=="submit")act(b);});
 document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&S&&e.target.matches&&e.target.matches("g[data-place]")){e.preventDefault();act(e.target);}});
 document.addEventListener("submit",e=>{
   if(e.target.id!=="noteForm")return;e.preventDefault();
