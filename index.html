@@ -403,7 +403,7 @@ function mapSVG(rd,left){
       :`<div class="hot ${rd&&p>=0?"dim":""}" ${st}><span class="lb">${name}</span></div>`;}).join("")+`</div>`).join("");
 }
 const av=(src,cls)=>`<img class="av ${cls||""}" src="img/${src}.jpg" alt="" loading="lazy">`;
-const CIMG={c0:1,c1:1};
+const CIMG={c0:1,c1:1,c9:1,c10:1,c11:1,c12:1,c13:1,c14:1,i3:1,i4:1,i5:1,i6:1,i7:1,i8:1,i9:1,t0:1,t1:1};
 const cimg=id=>CIMG[id]?`<img class="cimg" src="img/${id}.jpg" alt="" loading="lazy">`:"";
 function viewMap(){
   const rd=round(),max=rd?tokMax():0,left=rd?max-S.tok[rd]:0;
