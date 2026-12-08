@@ -282,6 +282,16 @@ details>summary{align-items:flex-start}
 .pdetail img{display:block;width:100%;height:auto;border-radius:6px;border:1px solid rgba(60,40,20,.55)}
 .pdetail .pill{background:rgba(60,40,20,.12);color:#4a3520;border-color:rgba(60,40,20,.5)}
 .pdetail .pill.on{color:#2f5d3a;border-color:#2f5d3a}.pdetail .pill.me{color:#7a2b25;border-color:#7a2b25}
+/* 실제 이름 */
+.rn{display:block;font-family:var(--body,inherit);font-size:.74em;font-weight:400;opacity:.85;line-height:1.25}
+.rn2{font-size:14px;font-weight:400;color:var(--paper-sub)}
+.cands button span,.chip span{display:block;text-align:center}.chip span{text-align:left}
+.nameform{margin:0 0 14px;padding:10px 12px;border:1px dashed rgba(60,40,20,.5);border-radius:6px;background:rgba(255,255,255,.28)}
+.nameform label{display:block;font-size:12px;color:var(--paper-sub);letter-spacing:.04em;margin-bottom:6px}
+.nameform div{display:flex;gap:8px}
+.nameform input{flex:1;min-width:0;font:inherit;font-size:16px;padding:9px 10px;border:1px solid rgba(60,40,20,.55);border-radius:4px;background:rgba(255,255,255,.6);color:#2a2118}
+.nameform .btn{flex:none;padding:9px 14px}
+.nmsg{margin:6px 0 0;font-size:12.5px;color:var(--paper-sub)}
 </style>
 <div id="app">
   <header class="top"><span class="who" id="whoAmI"></span><button class="flowbtn" id="flowBtn" data-tab="flow" aria-pressed="false"></button></header>
@@ -302,12 +312,12 @@ const STORY = [
 const ROLES = [
  {name:"서지안",age:38,job:"루멘 CTO · 공동창업자",pub:"루멘의 핵심 기술을 만든 사람. 말수가 적다. 취미는 실내 클라이밍.",culprit:true,
   secret:"당신이 범인입니다. 대표는 회사를 팔면서 당신의 특허를 자기 명의로 돌리고 당신을 해임하려 했습니다. 통보받기 전에 끝내기로 했습니다.",
-  tl:[["16:00","서재 책상에서 'CTO 해임 안건'과 '특허 명의 변경 신청서'를 봤다"],["20:00","만찬. 기자가 매각 얘기를 꺼내자 말을 돌렸다"],["22:00","201호에서 해외 파트너와 화상회의 시작"],["22:30","대표의 메시지를 받았다. \"회의 끝나는 대로 서재로 와요\""],["22:33","회의를 끊고 방 불을 끄고 201호를 나섰다"],["22:34","뒷계단으로 지하에 내려갔다"],["22:35","차단기를 손으로 내려 정전을 만들었다"],["22:41","서재에서 책상 위 트로피로 대표를 가격했다. 해임·특허 서류를 챙겼다"],["22:45","뒷계단으로 올라가다 주방 근처에서 누군가의 팔을 짚었다"],["22:47","201호로 돌아왔다"],["23:05","테라스 화로에 서류를 태웠다. 운동화는 현관 신발장 맨 아래칸에 숨겼다"]],
+  tl:[["16:00","서재 책상에서 'CTO 해임 안건'과 '특허 명의 변경 신청서'를 봤다"],["20:00","만찬. 기자가 매각 얘기를 꺼내자 말을 돌렸다"],["22:00","201호에서 해외 파트너와 화상회의 시작"],["22:26","대표가 사내 메신저로 불렀다. \"회의 끝나는 대로 서재로 와요\" \"곧 내려갈게요\"라고 답했다"],["22:33","회의를 끊고 방 불을 끄고 201호를 나섰다"],["22:34","뒷계단으로 지하에 내려갔다. 손에 땀이 나 주머니의 초크볼을 쥐었다"],["22:35","차단기를 손으로 내려 정전을 만들었다"],["22:41","서재에서 책상 위 트로피로 대표를 가격했다. 해임·특허 서류를 챙겼다"],["22:45","뒷계단으로 올라가다 주방 근처에서 누군가의 팔을 짚었다"],["22:47","201호로 돌아왔다"],["23:05","테라스 화로에 서류를 태웠다. 운동화는 현관 신발장 맨 아래칸에 숨겼다"]],
   know:["주장할 알리바이: \"22시부터 23시까지 방에서 화상회의를 했다.\"","정전 중엔 와이파이가 끊겼습니다. 물으면 \"폰 테더링으로 이어갔다\"는 식으로 버티세요.","의심을 돌릴 곳: 정전 때 혼자였던 강민재와 장현우, 대표와 언쟁한 민태호, 금고 비밀번호를 아는 윤세라."],
   item:"노트북 화상회의 기록: 22:00 시작, 22:33 본인이 종료. 후드 주머니에서 클라이밍용 초크볼이 나왔다."},
  {name:"민태호",age:47,job:"재무이사",pub:"회사 살림을 맡은 창립 멤버. 술을 좋아하고 목소리가 크다.",
   secret:"회삿돈 3억 2천만 원을 몰래 썼습니다. 그리고 당신은 시신을 가장 먼저 봤습니다. 감사 보고서를 훔치러 갔다가 봉투만 챙겨 나왔고 아무에게도 말하지 않았습니다.",
-  tl:[["20:00","만찬"],["21:50","서재에서 대표와 언쟁. 소리를 질렀다"],["22:05","서재에서 나와 거실에서 차도현, 노경석과 위스키를 마셨다"],["22:35","정전. 거실에서 셋이 양초를 켜고 계속 함께 있었다"],["23:10","\"화장실\" 하고 거실에서 일어났다"],["23:12","감사 보고서를 훔치러 서재에 들어갔다. 대표는 쓰러져 있었고 이미 차가웠다. 금고가 열려 있었다"],["23:19","'감사' 도장 봉투만 챙겨 나와 204호 가방에 넣었다"]],
+  tl:[["20:00","만찬"],["21:50","서재에서 대표와 언쟁. 소리를 질렀다"],["22:05","서재에서 나와 거실에서 차도현, 노경석과 위스키를 마셨다"],["22:35","정전. 거실에서 셋이 양초를 켜고 계속 함께 있었다"],["23:10","\"화장실\" 하고 거실에서 일어났다"],["23:12","감사 보고서를 훔치러 서재에 들어갔다. 대표는 쓰러져 있었고 숨을 쉬지 않았다"],["23:19","'감사' 도장 봉투만 챙겨 나와 204호 가방에 넣었다"]],
   know:["22:05에 나올 때 대표는 멀쩡했고 찻잔을 들고 있었다.","언쟁 중 대표가 \"지안이 건도 오늘 정리한다\"고 중얼거렸다.","살인은 하지 않았다. 23:12의 일은 추궁당하면 인정해야 한다."],
   item:"가방 속 '감사' 도장 봉투(서재에서 가져온 보고서 원본)와 대부업체 문자 \"월요일까지 3억 2천\"."},
  {name:"오하린",age:36,job:"마케팅 팀장",pub:"루멘의 얼굴. 대표와 가장 오래 일한 직원 중 한 명.",
@@ -322,7 +332,7 @@ const ROLES = [
   item:"업무일지 \"22:36 정전, 22:50 차단기 올림\". 주머니에 오려낸 신문 글자 조각."},
  {name:"윤세라",age:31,job:"대표 비서",pub:"대표의 일정과 서류를 전부 챙기는 비서.",
   secret:"대표는 약속한 스톡옵션을 3년째 미뤘고, 매각 후 정리 명단에 당신 이름을 올렸습니다. 그 명단을 직접 출력한 게 당신입니다. 그래서 경쟁사로 옮기기로 했고, 선물로 가져갈 매각 실사자료 USB를 금고에서 꺼냈습니다. 대표 부탁으로 매일 22시 차에 수면유도제 한 알을 타 줍니다.",
-  tl:[["오후","대표 지시로 'CTO 해임 안건'과 '특허 명의 변경 신청서'를 출력해 서재 책상에 올려 뒀다"],["16:00","서지안이 굳은 얼굴로 서재에서 나오는 걸 봤다"],["21:36","서재 금고를 열어 USB를 꺼냈다. 그때 서류는 책상에 그대로 있었다"],["21:45","차 두 잔을 서재에 가져다 뒀다. 대표 잔에 수면유도제 한 알"],["21:55","2층으로 올라가다 서재에서 민 이사의 고성을 들었다"],["22:30","203호"],["22:35","정전. 백유나와 복도 끝 리넨실에서 초를 찾았다"],["22:38","촛불을 들고 둘이 셀카를 찍었다"]],
+  tl:[["오후","대표 지시로 'CTO 해임 안건'과 '특허 명의 변경 신청서'를 출력해 서재 책상에 올려 뒀다"],["16:00","서지안이 굳은 얼굴로 서재에서 나오는 걸 봤다"],["21:36","서재 금고를 열어 USB를 꺼냈다. 문은 닫기만 하고 잠그지 못했다. 그때 서류는 책상에 그대로 있었다"],["21:45","차 두 잔을 서재에 가져다 뒀다. 대표 잔에 수면유도제 한 알"],["21:55","2층으로 올라가다 서재에서 민 이사의 고성을 들었다"],["22:30","203호"],["22:35","정전. 백유나와 복도 끝 리넨실에서 초를 찾았다"],["22:38","촛불을 들고 둘이 셀카를 찍었다"]],
   know:["금고 비밀번호를 아는 사람은 대표와 당신뿐이다.","살인은 하지 않았다. USB는 증거가 나오면 인정해야 한다."],
   item:"파우치 속 루멘 로고 USB와 본인 이름이 든 매각 후 정리 명단. 다이어리 \"22시 차에 수면유도제 1알, 대표님 요청, 매일\"."},
  {name:"장현우",age:40,job:"출장 요리사",pub:"만찬을 맡은 케이터링 셰프. 루멘 행사를 3년째 맡고 있다.",
@@ -346,7 +356,7 @@ const ROLES = [
   know:["내 운동화는 235mm이고 오늘 지하에 내려간 적이 없다.","살인은 하지 않았다. 외삼촌과의 일은 증거가 나오면 인정해야 한다."],
   item:"휴대폰 22:38 윤세라와 촛불 든 셀카. 흰 운동화 235mm, 밑창이 깨끗하다. 가방에 10년 전 지분 양도 계약서 사본(양수인 한도윤)."},
  {name:"노경석",age:55,job:"고문 변호사",pub:"대표의 대학 선배이자 루멘 법률 고문.",
-  secret:"매각 실무를 다 해 줬는데 대표가 오늘 성공보수를 절반으로 깎고 매각 뒤 고문 계약도 끝내겠다고 했습니다. 30년 선후배 사이에 심하게 다퉜습니다. 서지안 해임 통보서는 당신이 썼습니다.",
+  secret:"매각 실무를 다 해 줬는데 대표가 오늘 성공보수를 절반으로 깎고 매각 뒤 고문 계약도 끝내겠다고 했습니다. 20년 넘은 선후배 사이에 심하게 다퉜습니다. 서지안 해임 통보서는 당신이 썼습니다.",
   tl:[["오후","서지안 해임 통보서 초안을 완성했다"],["17:00","대표가 성공보수를 절반으로 깎겠다고 했다. 크게 다퉜다",true],["만찬 전","대표가 \"오늘 밤 지안이에게 직접 통보하겠다. 아직 모른다\"고 했다"],["22:05","거실에서 민태호, 차도현과 위스키"],["22:35","정전. 거실에 셋이 계속 있었다"],["23:10","민태호가 \"화장실\" 하며 먼저 일어났다"]],
   know:["매각 계약서에 CTO 몫은 없다.","살인은 하지 않았다. 보수 다툼은 증거가 나오면 인정해야 한다."],
   item:"매각 계약서(대표 몫 60억, CTO 몫 없음)와 서지안 해임 통보서 초안. 대표의 자필 메모 \"성공보수 50% 조정, 고문 계약 종료\"."}
@@ -358,7 +368,7 @@ const CLUES = [
  {p:0,r:1,a:[],t:"혈흔이 묻은 10주년 기념 크리스털 트로피. 지문은 닦였다. 흉기다."},
  {p:0,r:1,a:[2,4],t:"책상 위 찻잔 두 개. 하나에 립스틱 자국이 있다."},
  {p:0,r:1,a:[1],t:"감사 메모 한 장 \"민태호 이사 법인자금 유용 3억 2천\". 옆에 서류 봉투가 놓였던 자국만 남았다."},
- {p:0,r:1,a:[4],t:"금고가 열려 있다. USB 케이스만 비었고 현금은 그대로다."},
+ {p:0,r:1,a:[4],t:"금고 문이 잠기지 않은 채 닫혀만 있다. 열어 보니 USB 케이스만 비었고 현금은 그대로다."},
  {p:0,r:2,a:[],t:"대표의 스마트워치. 심박 기록이 22:41에 끊겼다. 정전 한가운데다."},
  {p:0,r:2,a:[6],t:"대표의 휴대폰. 22:24 차도현에게 문자 \"내일 아침 사인합시다\", 22:28 배우자와 2분 통화. 그 뒤로는 사용 기록이 없다."},
  {p:0,r:2,a:[3],t:"책상 서랍 속 협박장. 신문 글자를 오려 붙였다. \"산장을 건드리면 후회한다\"."},
@@ -395,10 +405,11 @@ const PHASES = [
 ];
 const TRUTH = [
  "범인은 CTO 서지안.",
- "오후 4시, 서재 책상에서 자신의 해임 안건과 특허 명의 변경 서류를 봤다. 22:30 대표의 호출을 받고, 통보받기 전에 끝내기로 했다.",
+ "오후 4시, 서재 책상에서 자신의 해임 안건과 특허 명의 변경 서류를 봤다. 22:26 대표의 호출을 받고, 통보받기 전에 끝내기로 했다.",
  "22:33 회의를 끊고 뒷계단으로 지하에 내려가 22:35 차단기를 내렸다. 초크 묻은 손이 흰 가루를 남겼고, 덜 마른 페인트에 240mm 운동화 자국이 찍혔다.",
  "22:41 서재에서 트로피로 대표를 쳤다. 서류를 챙겨 뒷계단으로 올라가다 요리사의 팔을 짚었고, 23:05 테라스 화로에서 서류를 태웠다.",
  "\"23시까지 화상회의\"라는 알리바이는 노트북 기록(22:33 종료)과 201호 문소리, 먼저 꺼진 불빛으로 깨진다.",
+ "찻잔 두 개는 윤세라가 21:45에 가져다 둔 것이다. 수면유도제는 대표가 매일 22시에 직접 부탁해 먹던 약이고, 립스틱 자국은 22:10에 들른 오하린의 것이다. 둘 다 살인과는 무관하다.",
  "곁사건: 금고의 USB는 윤세라가 21:36에 꺼냈다. 협박장은 강민재가 보냈다. 타이어는 장현우가 21:42에 찔렀다. 민태호는 23:12에 시신을 먼저 보고도 감사 봉투만 챙겨 나왔다. 넷 다 살인과는 무관하다.",
  "열 명 모두 대표와 틀어져 있었다. 편지를 3년 붙잡힌 오하린, 정리 명단에 오른 윤세라, 가격 인상 통보를 받은 차도현, 소송당했던 임수빈, 어머니 지분을 빼앗긴 조카 백유나, 보수가 깎인 노경석까지. 하지만 손을 댄 사람은 서지안 하나다."
 ];
@@ -417,6 +428,10 @@ function save(){try{localStorage.setItem(key(),JSON.stringify(S));}catch(e){}}
 function load(code,n,seat){try{const v=JSON.parse(localStorage.getItem(KEY+code+":"+n+":"+seat));if(v&&v.code===code)return v;}catch(e){}return null;}
 const myRole = ()=>perm[S.seat-1];
 const seatOfRole = r=>{const i=perm.indexOf(r);return i<0?0:i+1;};
+const cleanName=v=>typeof v==="string"?v.replace(/[\u0000-\u001f<>]/g,"").trim().slice(0,10):"";
+const realOf=r=>{const s=seatOfRole(r);return s&&S.names&&S.names[s]?S.names[s]:"";};
+const rn=r=>{const v=realOf(r);return v?`<small class="rn">${esc(v)}</small>`:"";};
+function addName(seat,name){S.names=S.names||{};seat=+seat;name=cleanName(name);if(!Number.isInteger(seat)||seat<1||seat>S.n||!name||seat===S.seat||S.names[seat]===name)return false;S.names[seat]=name;return true;}
 const tokMax = ()=>S.n<=6?3:2;
 const round = ()=>S.phase===2?1:S.phase===4?2:0;
 
@@ -428,7 +443,7 @@ $("#joinForm").addEventListener("submit",e=>{
   const code=$("#fCode").value.trim(),n=+$("#fN").value,seat=+$("#fSeat").value;
   if(!/^\d{3,6}$/.test(code)){$("#joinErr").textContent="방 코드는 숫자 3~6자리로 정해서 모두 똑같이 넣으세요.";return;}
   S=load(code,n,seat)||{code,n,seat,phase:0,found:[],fresh:[],tok:{1:0,2:0},votes:{},seg:0,card:0,notes:[],memo:""};
-  S.notes=S.notes||[];S.board=S.board||{};S.rv=S.rv||{1:{},2:{}};S.guess=S.guess||{who:-1,why:"",ev:[]};try{localStorage.setItem(KEY+"last",JSON.stringify({code,n,seat}));}catch(e){}if(S.seg>3)S.seg=0;
+  S.notes=S.notes||[];S.names=S.names||{};S.myName=S.myName||"";if(S.myName)S.names[S.seat]=S.myName;S.board=S.board||{};S.rv=S.rv||{1:{},2:{}};S.guess=S.guess||{who:-1,why:"",ev:[]};try{localStorage.setItem(KEY+"last",JSON.stringify({code,n,seat}));}catch(e){}if(S.seg>3)S.seg=0;
   perm=makePerm(code,n);save();
   $("#gate").style.display="none";$("#app").style.display="block";
   tab=S.phase===0?"role":"map";render();connect();
@@ -447,6 +462,7 @@ const SB_KEY="sb_publishable_zWzg51rU0my1lDIBSezWWQ_w3QAM4iG";   // 공개용 pu
 let sb=null, chan=null, net="wait", peerN=1, openClue="";
 const validId=id=>/^[cit]\d{1,2}$/.test(id)&&(id[0]==="c"?+id.slice(1)<CLUES.length:id[0]==="i"?+id.slice(1)<ROLES.length:+id.slice(1)<PHONES.length);
 function soft(){if(tab==="clue"||tab==="map"||tab==="flow"||(tab==="memo"&&!typing())){const y=window.scrollY||0;render();window.scrollTo(0,y);}else{const t=$("#tabBar");if(t)t.innerHTML=tabHTML();const f=$("#flowBtn");if(f)f.textContent=(S.phase+1)+"/7 "+PHASES[S.phase].name+" ›";}}
+function softAll(names){if(names&&tab==="role"&&!typing()){const y=window.scrollY||0;render();window.scrollTo(0,y);}else soft();}
 function addShared(row){if(!row||!validId(row.clue)||row.clue in S.board)return false;const s=+row.seat;S.board[row.clue]=Number.isInteger(s)&&s>=1&&s<=10?s:0;return true;}
 function applyPhase(p){p=+p;if(!Number.isInteger(p)||p<0||p>6||p===S.phase)return;S.phase=p;S.fresh=[];armed="";stopTimer();save();}
 async function pullAll(){
@@ -461,6 +477,7 @@ async function pullAll(){
 }
 function pushBoard(id){if(sb)sb.from("mm_shared").insert({room:S.code,clue:id,seat:S.seat}).then(()=>{},()=>{});}
 function pushVote(r,t){if(sb)sb.from("mm_votes").insert({room:S.code,round:r,seat:S.seat,target:t}).then(()=>{},()=>{});}
+function pushName(){if(chan&&net==="on")chan.track({seat:S.seat,name:S.myName}).then(()=>{},()=>{});}
 function pushPhase(){if(sb)sb.from("mm_room").update({phase:S.phase,updated_at:new Date().toISOString()}).eq("room",S.code).then(()=>{},()=>{});}
 async function connect(){
   try{
@@ -471,9 +488,9 @@ async function connect(){
     chan.on("postgres_changes",{event:"INSERT",schema:"public",table:"mm_shared",filter:"room=eq."+S.code},p=>{if(addShared(p.new)){save();soft();}})
         .on("postgres_changes",{event:"UPDATE",schema:"public",table:"mm_room",filter:"room=eq."+S.code},p=>{applyPhase(p.new&&p.new.phase);soft();})
         .on("postgres_changes",{event:"INSERT",schema:"public",table:"mm_votes",filter:"room=eq."+S.code},p=>{if(p.new&&addVote(p.new.round,p.new.seat,p.new.target)){save();soft();}})
-        .on("presence",{event:"sync"},()=>{peerN=Math.max(Object.keys(chan.presenceState()).length,1);soft();})
+        .on("presence",{event:"sync"},()=>{const st=chan.presenceState();let ch=false;Object.keys(st).forEach(k=>(st[k]||[]).forEach(m=>{if(addName(m.seat,m.name))ch=true;}));if(ch)save();peerN=Math.max(Object.keys(st).length,1);softAll(ch);})
         .subscribe(st=>{
-          if(st==="SUBSCRIBED"){net="on";chan.track({seat:S.seat});pullAll().then(soft,()=>{});}
+          if(st==="SUBSCRIBED"){net="on";chan.track({seat:S.seat,name:S.myName});pullAll().then(soft,()=>{});}
           else if(st==="CHANNEL_ERROR"||st==="TIMED_OUT"||st==="CLOSED"){net="wait";}
           soft();
         });
@@ -592,7 +609,7 @@ function viewRole(){
      <p class="note">스토리 카드는 모두에게 똑같이 보입니다.</p>`;
   }else if(seg===1){
     h+=`<section class="paper"><span class="stamp">${r.culprit?"범인":"대외비"}</span>
-     ${av("role_"+myRole(),"big")}<h4 style="margin-top:0">${S.seat}번 자리의 인물</h4><h3>${r.name} <span style="font-size:15px;font-weight:400">(${r.age})</span></h3><p>${r.job}</p>
+     ${av("role_"+myRole(),"big")}<form id="nameForm" class="nameform"><label for="myName">내 실제 이름</label><div><input id="myName" maxlength="10" autocomplete="off" placeholder="예: 주민" value="${esc(S.myName||"")}"><button class="btn" type="submit">${S.myName?"바꾸기":"알리기"}</button></div><p class="nmsg" id="nameMsg">${S.myName?"모든 참가자에게 \""+esc(S.myName)+"\"(으)로 보입니다.":"입력하면 모두의 화면에 내 인물과 함께 표시됩니다."}</p></form><h4 style="margin-top:0">${S.seat}번 자리의 인물</h4><h3>${r.name} <span style="font-size:15px;font-weight:400">(${r.age})</span></h3><p>${r.job}</p>
      <h4>모두가 아는 나</h4><p>${r.pub}</p>
      <h4>나만 아는 비밀</h4><p>${r.secret}</p>
      <h4>${r.culprit?"버티는 법":"기억해 둘 것"}</h4><ul>${r.know.map(t=>`<li>${t}</li>`).join("")}</ul></section>
@@ -613,15 +630,15 @@ function viewPeople(){
     const seat=seatOfRole(i),mine=i===myRole();
     let body=`<p>${r.pub}</p>`;
     if(!seat)body+=`<h4>참고인 진술</h4>`+r.tl.filter(e=>!e[2]).map(e=>`<p>${e[0]} ${e[1]}</p>`).join("")+r.know.map(t=>`<p>${t}</p>`).join("");
-    P.push({k:"r"+i,img:"role_"+i,name:r.name,sub:r.age+" · "+r.job,mine,badge:mine?`<span class="pill me">나</span>`:seat?`<span class="pill on">${seat}번 자리</span>`:`<span class="pill">참고인</span>`,body});
+    P.push({k:"r"+i,img:"role_"+i,name:r.name,real:realOf(i),sub:r.age+" · "+r.job,mine,badge:mine?`<span class="pill me">나</span>`:seat?`<span class="pill on">${seat}번 자리</span>`:`<span class="pill">참고인</span>`,body});
   });
   PHONES.forEach((p,i)=>{
     P.push({k:"p"+i,img:"phone_"+i,name:p.name,sub:p.who,badge:`<span class="pill">전화 참고인</span>`,body:`<p>${S.found.includes("t"+i)?p.t:"2차 조사 때 '현장' 아래에서 전화를 걸면 진술을 들을 수 있습니다."}</p>`});
   });
   const o=P.find(x=>x.k===openPerson);
-  if(o)return `<section class="paper pdetail"><img src="img/${o.img}.jpg" alt=""><div class="row" style="justify-content:space-between;align-items:center;margin-top:12px"><h3 style="margin:0">${o.name}</h3>${o.badge}</div><p style="color:var(--paper-sub)">${o.sub}</p>${o.body}
+  if(o)return `<section class="paper pdetail"><img src="img/${o.img}.jpg" alt=""><div class="row" style="justify-content:space-between;align-items:center;margin-top:12px"><h3 style="margin:0">${o.name}${o.real?` <span class="rn2">${esc(o.real)}</span>`:""}</h3>${o.badge}</div><p style="color:var(--paper-sub)">${o.sub}</p>${o.body}
    <div class="row" style="margin-top:14px"><button class="btn dark" data-person="">인물 앨범으로</button></div></section>`;
-  return `<div class="album">`+P.map(x=>`<button class="ptile${x.mine?" mine":""}" data-person="${x.k}"><img src="img/${x.img}.jpg" alt="" loading="lazy"><span>${x.name}</span></button>`).join("")+`</div>
+  return `<div class="album">`+P.map(x=>`<button class="ptile${x.mine?" mine":""}" data-person="${x.k}"><img src="img/${x.img}.jpg" alt="" loading="lazy"><span>${x.name}${x.real?`<small class="rn">${esc(x.real)}</small>`:""}</span></button>`).join("")+`</div>
    <p class="note">사진을 누르면 자세한 내용이 나옵니다. 인원이 10명보다 적으면 남는 인물은 자리에 없는 참고인이고, 참고인의 진술은 누구나 볼 수 있으며 거짓이 없습니다.</p>`;
 }
 
@@ -651,7 +668,7 @@ function viewMemo(){
   const g=S.guess,known=[...new Set(S.found.concat(Object.keys(S.board).filter(validId)))];
   let h=viewVote();
   h+=`<section class="card"><h3>내 추리</h3><p class="sub">나만 보는 정리입니다. 최종 투표 때 여기서 고른 사람이 미리 선택됩니다.</p>
-   <h4 class="mini">범인 후보</h4><div class="chips">${ROLES.map((r,i)=>i===myRole()?"":`<button class="chip" data-gwho="${i}" aria-pressed="${g.who===i}">${av("role_"+i)}${r.name}</button>`).join("")}</div>
+   <h4 class="mini">범인 후보</h4><div class="chips">${ROLES.map((r,i)=>i===myRole()?"":`<button class="chip" data-gwho="${i}" aria-pressed="${g.who===i}">${av("role_"+i)}<span>${r.name}${rn(i)}</span></button>`).join("")}</div>
    <label for="gWhy" class="mini">범행 동기</label><textarea id="gWhy" rows="2" maxlength="300" placeholder="예: 회사가 팔리면 손해를 보는 사람">${esc(g.why)}</textarea>
    <h4 class="mini">근거 단서 <span class="sub">${g.ev.length} / 3</span></h4>
    ${known.length?`<div class="tiles three">`+known.map(id=>`<button class="tile sm" data-gev="${id}" aria-pressed="${g.ev.includes(id)}">${CIMG[id]?`<img src="img/${id}.jpg" alt="" loading="lazy">`:""}<span>${clueOf(id)[0]}</span></button>`).join("")+`</div>`:`<p class="note">아직 아는 단서가 없습니다. 찾거나 공유받은 단서가 여기에 나옵니다.</p>`}</section>`;
@@ -676,13 +693,13 @@ function viewVote(){
   if(ballot){
     if(ballot.cover){return `<section class="card cover"><p class="sub">${ballot.round===1?"1차":"최종"} 투표 · ${ballot.i+1} / ${S.n}</p><h3>${ballot.i+1}번 자리 차례</h3><p>${ROLES[perm[ballot.i]].name} 님에게 폰을 넘기세요.</p><p style="margin-top:16px"><button class="btn" data-act="uncover">내가 ${ballot.i+1}번 자리입니다</button></p></section>`;}
     return `<section class="card"><p class="sub">${ballot.i+1}번 자리 · ${ROLES[perm[ballot.i]].name}</p><h3>범인이라고 생각하는 사람은?</h3><p class="sub">누르면 바로 기록되고 다음 사람 차례로 넘어갑니다.</p></section>
-     <div class="cands">${ROLES.map((r,i)=>i===perm[ballot.i]?"":`<button data-cand="${i}">${av("role_"+i)}${r.name}</button>`).join("")}</div>`;
+     <div class="cands">${ROLES.map((r,i)=>i===perm[ballot.i]?"":`<button data-cand="${i}">${av("role_"+i)}<span>${r.name}${rn(i)}</span></button>`).join("")}</div>`;
   }
   if(vr&&!S.votes[vr]){
     const mine=S.rv[vr][S.seat],cnt=Object.keys(S.rv[vr]).length,name=vr===1?"1차 투표":"최종 투표";
     if(mine===undefined&&net==="on"){
       h+=`<section class="card"><h3>${name}</h3><p class="sub">범인이라고 생각하는 사람을 고르세요. 각자 자기 폰으로 투표하고, 화면에는 득표수만 나옵니다. 한 번 투표하면 바꿀 수 없습니다.</p></section>
-       <div class="cands">${ROLES.map((r,i)=>i===myRole()?"":`<button data-pick="${i}" aria-pressed="${pick===i}">${av("role_"+i)}${r.name}</button>`).join("")}</div>
+       <div class="cands">${ROLES.map((r,i)=>i===myRole()?"":`<button data-pick="${i}" aria-pressed="${pick===i}">${av("role_"+i)}<span>${r.name}${rn(i)}</span></button>`).join("")}</div>
        <div class="row" style="justify-content:space-between"><span class="sub">${cnt} / ${S.n}명 투표함</span><button class="btn" data-act="cast" ${pick>=0?"":"disabled"}>${pick>=0?ROLES[pick].name+"에게 투표":"한 명을 고르세요"}</button></div>`;
     }else if(mine!==undefined&&!revealed(vr)){
       h+=`<section class="card"><h3>투표했습니다</h3><p>${cnt} / ${S.n}명이 투표했습니다. 모두 투표하면 결과가 나옵니다.</p><p class="sub">표가 다 안 모이면 다음 단계로 넘기세요. 그때까지 모인 표로 결과가 나옵니다.</p></section>`;
@@ -746,6 +763,7 @@ function act(b){
 document.addEventListener("click",e=>{const b=e.target.closest("button,[data-place]");if(b&&b.hasAttribute("data-zoom")){b.classList.toggle("big");return;}if(b&&S&&b.getAttribute("type")!=="submit")act(b);});
 document.addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&S&&e.target.matches&&e.target.matches("g[data-place]")){e.preventDefault();act(e.target);}});
 document.addEventListener("submit",e=>{
+  if(e.target.id==="nameForm"){e.preventDefault();const v=cleanName($("#myName").value);if(!v){$("#nameMsg").textContent="이름을 한 글자 이상 넣으세요.";return;}S.myName=v;S.names[S.seat]=v;save();pushName();render();return;}
   if(e.target.id!=="noteForm")return;e.preventDefault();
   let t=$("#nT").value.trim();const x=$("#nX").value.trim();
   if(/^\d{3,4}$/.test(t))t=t.slice(0,-2)+":"+t.slice(-2);
