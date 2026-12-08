@@ -263,6 +263,7 @@ button.hot{border-color:#ffe2ad;background:rgba(255,196,110,.16);box-shadow:0 0 
 .mcimg.big{cursor:zoom-out}
 .mcimg img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
 .mcimg.big img{aspect-ratio:auto;height:auto}
+.simg{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:4px;border:1px solid rgba(60,40,20,.55);margin:10px 0 4px;box-shadow:0 2px 6px rgba(0,0,0,.35)}
 </style>
 <div id="app">
   <header class="top"><span class="who" id="whoAmI"></span><button class="flowbtn" id="flowBtn" data-tab="flow" aria-pressed="false"></button></header>
@@ -567,7 +568,7 @@ function viewRole(){
   let h=`<div class="segs" role="tablist">`+SEGS.map((s,i)=>`<button data-seg="${i}" aria-selected="${seg===i}">${s}</button>`).join("")+`</div>`;
   if(seg===0){
     const i=S.card||0,c=STORY[i];
-    h+=`<section class="paper story"><span class="stamp">${i+1}/${STORY.length}</span><h4 style="margin-top:0">스토리 카드</h4><h3>${c.h}</h3>${c.p.map(t=>`<p>${t}</p>`).join("")}</section>
+    h+=`<section class="paper story"><span class="stamp">${i+1}/${STORY.length}</span><h4 style="margin-top:0">스토리 카드</h4><h3>${c.h}</h3>${i<3?`<img class="simg" src="img/story_${i}.jpg" alt="">`:""}${c.p.map(t=>`<p>${t}</p>`).join("")}</section>
      <div class="row" style="justify-content:space-between"><button class="btn ghost" data-act="cardPrev" ${i?"":"disabled"}>이전 카드</button>
      ${i<STORY.length-1?`<button class="btn" data-act="cardNext">다음 카드</button>`:`<button class="btn" data-seg="1">내 인물 보기</button>`}</div>
      <p class="note">스토리 카드는 모두에게 똑같이 보입니다.</p>`;
