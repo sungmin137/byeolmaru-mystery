@@ -159,6 +159,18 @@ details.card summary b{font-family:var(--display);font-size:16.5px}
 .clue.asbtn.new{border-left-color:var(--seal)}.clue.asbtn[aria-expanded="true"]{outline:2px solid var(--seal-soft)}
 .clue.shared{border-left-color:var(--ok)}
 .act{margin:-6px 0 4px;padding:0 2px}
+.flname{font-family:var(--display);font-weight:700;color:var(--mist);font-size:14px;margin:4px 0 -8px}
+.floor{position:relative}.floor img{width:100%;height:auto;display:block;border-radius:4px}
+.hot{position:absolute;display:flex;align-items:center;justify-content:center;background:none;border:0;padding:0;font:inherit;border-radius:4px}
+button.hot{cursor:pointer;border:1.5px solid rgba(255,255,255,.8);background:rgba(200,55,45,.14)}
+.hot .lb{background:rgba(15,20,32,.8);color:#fff;font-size:11.5px;line-height:1.5;padding:0 6px;border-radius:99px;white-space:nowrap}
+.hot.dim .lb{opacity:.55}
+.hot .bd{position:absolute;top:-8px;right:-8px;background:var(--seal);color:#fff;border-radius:50%;width:19px;height:19px;font-size:11px;font-weight:600;display:grid;place-items:center}
+.av{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none;background:var(--night)}
+.av.big{width:104px;height:104px;border-radius:6px;display:block;margin-bottom:10px}
+.pp{display:flex;align-items:center;gap:10px;min-width:0}
+.cands button{display:flex;flex-direction:column;align-items:center;gap:6px}.cands .av{width:60px;height:60px}
+.cimg{width:100%;max-width:240px;border-radius:3px;display:block;margin:2px 0 8px}
 </style>
 <div id="app">
   <header class="top"><span class="who" id="whoAmI"></span><button class="flowbtn" id="flowBtn" data-tab="flow" aria-pressed="false"></button></header>
@@ -375,32 +387,30 @@ function viewFlow(){
 }
 
 /* ----- 맵 ----- */
-const ROOMS=[
- [110,44,50,30,"뒷계단","",2,"stair"],[160,44,140,30,"2층 복도","",3,""],[300,44,60,30,"리넨실","",-1,""],
- [110,74,60,50,"201","서지안",-1,""],[170,74,60,50,"202","오하린",-1,""],[230,74,65,50,"203","세라·유나",-1,""],[295,74,65,50,"204","민태호",-1,""],
- [20,170,250,30,"주차장","",9,"out"],[20,200,90,50,"주방","",6,""],[110,200,50,50,"뒷계단","",2,"stair"],[160,200,110,50,"서재","사건 현장",0,"scene"],[270,200,90,50,"관리실","CCTV",4,""],
- [20,250,340,26,"1층 복도","",-1,""],[20,276,90,50,"현관","신발장",8,""],[110,276,250,50,"거실","",5,""],[110,326,250,30,"테라스","",7,"out"],
- [110,402,50,44,"뒷계단","",2,"stair"],[160,402,140,44,"보일러실","배전함",1,""]
+const P=(x,y,w,h)=>[x/15.36,y/10.24,w/15.36,h/10.24];
+const FLOORS=[
+ ["2층","map_2f",[[...P(80,180,220,175),"뒷계단",2],[...P(305,190,975,165),"2층 복도",3],[...P(1295,180,160,175),"리넨실",3],
+   [...P(80,375,325,395),"201 서지안",-1],[...P(425,375,270,395),"202 오하린",-1],[...P(715,375,395,395),"203 세라·유나",-1],[...P(1130,375,325,395),"204 민태호",-1]]],
+ ["1층","map_1f",[[...P(300,10,400,125),"주차장",9],[...P(120,160,370,235),"주방",6],[...P(505,160,90,235),"뒷계단",2],[...P(610,160,490,235),"서재",0],[...P(1125,160,285,235),"관리실",4],
+   [...P(120,410,1290,80),"1층 복도",-1],[...P(120,510,315,265),"현관",8],[...P(455,510,955,265),"거실",5],[...P(420,800,920,160),"테라스",7]]],
+ ["지하","map_b1",[[...P(125,200,255,570),"뒷계단",2],[...P(415,200,995,570),"보일러실",1]]]
 ];
 function restAt(p,rd){return CLUES.filter((c,i)=>c.p===p&&c.r<=rd&&!S.found.includes("c"+i)).length;}
 function mapSVG(rd,left){
-  let s=`<svg class="map" viewBox="0 0 380 460" role="group" aria-label="별마루 산장 평면도"><text class="fl" x="110" y="32">2층</text><text class="fl" x="20" y="158">1층</text><text class="fl" x="110" y="390">지하</text>`;
-  ROOMS.forEach(r=>{
-    const [x,y,w,h,name,sub,p,kind]=r,rest=p>=0&&rd?restAt(p,rd):0,can=rest>0&&left>0;
-    const cy=y+h/2,two=sub&&h>=44;
-    s+=`<g class="rm ${kind} ${p<0?"inert":""} ${rd&&p>=0&&!can?"dim":""} ${can?"can":""}" ${can?`data-place="${p}" tabindex="0" role="button" aria-label="${name} 조사, 단서 ${rest}개 남음"`:""}>
-      <rect x="${x}" y="${y}" width="${w}" height="${h}" rx="3"/><text class="nm" x="${x+w/2}" y="${two?cy-8:cy}">${name}</text>${two?`<text class="sb" x="${x+w/2}" y="${cy+10}">${sub}</text>`:""}
-      ${can?`<circle cx="${x+w-11}" cy="${y+11}" r="8"/><text class="ct" x="${x+w-11}" y="${y+11}">${rest}</text>`:""}</g>`;
-  });
-  return s+`</svg>`;
+  return FLOORS.map(f=>`<p class="flname">${f[0]}</p><div class="floor"><img src="img/${f[1]}.jpg" alt="${f[0]} 평면도" width="1280" height="853">`+f[2].map(r=>{
+    const [x,y,w,h,name,p]=r,rest=p>=0&&rd?restAt(p,rd):0,can=rest>0&&left>0,st=`style="left:${x.toFixed(2)}%;top:${y.toFixed(2)}%;width:${w.toFixed(2)}%;height:${h.toFixed(2)}%"`;
+    return can?`<button class="hot" data-place="${p}" ${st} aria-label="${name} 조사, 단서 ${rest}개 남음"><span class="lb">${name}</span><span class="bd">${rest}</span></button>`
+      :`<div class="hot ${rd&&p>=0?"dim":""}" ${st}><span class="lb">${name}</span></div>`;}).join("")+`</div>`).join("");
 }
+const av=(src,cls)=>`<img class="av ${cls||""}" src="img/${src}.jpg" alt="" loading="lazy">`;
+const CIMG={c0:1,c1:1};
+const cimg=id=>CIMG[id]?`<img class="cimg" src="img/${id}.jpg" alt="" loading="lazy">`:"";
 function viewMap(){
   const rd=round(),max=rd?tokMax():0,left=rd?max-S.tok[rd]:0;
-  let h=rd?`<section class="card"><div class="row" style="justify-content:space-between"><h3>${rd}차 조사</h3><span class="pill ${left?"on":""}">남은 횟수 ${left} / ${max}</span></div><p class="sub">붉은 숫자가 붙은 곳을 누르면 횟수 1회를 쓰고 단서 하나를 얻습니다.</p></section>`
+  let h=rd?`<section class="card"><div class="row" style="justify-content:space-between"><h3>${rd}차 조사</h3><span class="pill ${left?"on":""}">남은 횟수 ${left} / ${max}</span></div><p class="sub">테두리와 붉은 숫자가 붙은 곳을 누르면 횟수 1회를 쓰고 단서 하나를 얻습니다.</p></section>`
     :`<p class="note">${S.phase<2?"지금은 둘러보기만 됩니다. '1차 현장 조사' 단계가 되면 방을 눌러 조사할 수 있습니다.":"조사는 끝났습니다. 찾은 단서는 '단서' 탭에 있습니다."}</p>`;
   h+=mapSVG(rd,left);
-  h+=`<div class="row legend"><span><i class="lg scene"></i>사건 현장</span><span><i class="lg stair"></i>뒷계단(지하~2층)</span><span><i class="lg out"></i>실외</span></div>`;
-  if(S.fresh.length){const c=clueOf(S.fresh[0]);h+=`<div class="clue new"><em>방금 찾은 단서 · ${c[0]}</em>${c[1]}</div>`;}
+  if(S.fresh.length){const c=clueOf(S.fresh[0]);h+=`<div class="clue new"><em>방금 찾은 단서 · ${c[0]}</em>${cimg(S.fresh[0])}${c[1]}</div>`;}
   if(rd===2){
     h+=`<h3 style="font-size:17px;margin-top:6px">소지품 수색</h3><div class="grid2">`+ROLES.map((r,i)=>{
       const got=S.found.includes("i"+i),mine=i===myRole();
@@ -424,14 +434,14 @@ function viewClue(){
   let h=`<section class="card"><div class="row" style="justify-content:space-between"><h3>내가 가진 단서 ${S.found.length}개</h3>${st}</div><p class="sub">단서를 누르면 공유할지 정할 수 있습니다. 공유하면 모든 참가자의 '단서' 탭에 뜨고 되돌릴 수 없습니다.</p>${net==="none"?`<p class="sub" style="margin-top:6px">이 폰은 다른 폰과 연결되지 않았습니다. 공유하려면 화면을 직접 보여주세요.</p>`:""}</section>`;
   if(!S.found.length)h+=`<p class="note">아직 찾은 단서가 없습니다. 조사 단계에 '맵'에서 방을 눌러 찾습니다.</p>`;
   S.found.slice().reverse().forEach(id=>{const c=clueOf(id),sh=id in S.board,op=openClue===id;
-    h+=`<button class="clue asbtn ${S.fresh.includes(id)?"new":""}" data-open="${id}" aria-expanded="${op}"><em>${c[0]} · ${sh?"공유됨":"나만 봄"}</em>${c[1]}</button>`;
+    h+=`<button class="clue asbtn ${S.fresh.includes(id)?"new":""}" data-open="${id}" aria-expanded="${op}"><em>${c[0]} · ${sh?"공유됨":"나만 봄"}</em>${op?cimg(id):""}${c[1]}</button>`;
     if(op)h+=`<div class="row act">${sh?`<span class="sub">모든 참가자에게 공유된 단서입니다.</span>`:net==="none"?`<span class="sub">연결이 안 되어 공유할 수 없습니다.</span>`:`<button class="btn" data-act="share" data-id="${id}">${armed==="share"?"한 번 더 누르면 공유됩니다":"모든 참가자에게 공유"}</button><button class="btn ghost" data-open="${id}">공유 안 함</button>`}</div>`;
   });
   const ids=Object.keys(S.board).filter(validId);
   h+=`<h3 style="font-size:17px;margin-top:10px">공유된 단서 <span class="sub">${ids.length}개</span></h3>`;
   if(!ids.length)h+=`<p class="note">아직 아무도 단서를 공유하지 않았습니다.</p>`;
   ids.forEach(id=>{const c=clueOf(id),s=S.board[id],who=s>=1&&s<=S.n?s+"번 자리 "+ROLES[perm[s-1]].name:"누군가";
-    h+=`<div class="clue shared"><em>${c[0]} · ${who} 공유</em>${c[1]}</div>`;});
+    h+=`<div class="clue shared"><em>${c[0]} · ${who} 공유</em>${cimg(id)}${c[1]}</div>`;});
   return h;
 }
 
@@ -455,7 +465,7 @@ function viewRole(){
      <p class="note">스토리 카드는 모두에게 똑같이 보입니다.</p>`;
   }else if(seg===1){
     h+=`<section class="paper"><span class="stamp">${r.culprit?"범인":"대외비"}</span>
-     <h4 style="margin-top:0">${S.seat}번 자리의 인물</h4><h3>${r.name} <span style="font-size:15px;font-weight:400">(${r.age})</span></h3><p>${r.job}</p>
+     ${av("role_"+myRole(),"big")}<h4 style="margin-top:0">${S.seat}번 자리의 인물</h4><h3>${r.name} <span style="font-size:15px;font-weight:400">(${r.age})</span></h3><p>${r.job}</p>
      <h4>모두가 아는 나</h4><p>${r.pub}</p>
      <h4>나만 아는 비밀</h4><p>${r.secret}</p>
      <h4>${r.culprit?"버티는 법":"기억해 둘 것"}</h4><ul>${r.know.map(t=>`<li>${t}</li>`).join("")}</ul></section>
@@ -470,17 +480,17 @@ function viewRole(){
   return h;
 }
 function viewPeople(){
-  let h=`<p class="note">인원이 10명보다 적으면 남는 인물은 자리에 없는 참고인입니다. 참고인의 진술은 누구나 볼 수 있고 거짓이 없습니다.</p>`;
+  let h=`<p class="note">인원이 10명보다 적으면 남는 인물은 자리에 없는 참고인입니다. 참고인의 진술은 누구나 볼 수 있고 거짓이 없습니다.</p><details class="card"><summary><span class="pp">${av("victim")}<b>한도윤 <span class="sub">45 · 루멘 대표</span></b></span><span class="pill me">피해자</span></summary><p>10년 전 루멘을 창업했다. 그날 밤 21:40에 혼자 서재로 들어갔고 23:40에 숨진 채 발견됐다.</p></details>`;
   ROLES.forEach((r,i)=>{
     const seat=seatOfRole(i),mine=i===myRole();
     const badge=mine?`<span class="pill me">나</span>`:seat?`<span class="pill on">${seat}번 자리</span>`:`<span class="pill">참고인</span>`;
-    h+=`<details class="card"><summary><b>${r.name} <span class="sub">${r.age} · ${r.job}</span></b>${badge}</summary><p>${r.pub}</p>`;
+    h+=`<details class="card"><summary><span class="pp">${av("role_"+i)}<b>${r.name} <span class="sub">${r.age} · ${r.job}</span></b></span>${badge}</summary><p>${r.pub}</p>`;
     if(!seat){h+=`<p class="sub" style="margin-top:10px">참고인 진술</p>`+r.tl.filter(e=>!e[2]).map(e=>`<p>${e[0]} ${e[1]}</p>`).join("")+r.know.map(t=>`<p>${t}</p>`).join("");}
     h+=`</details>`;
   });
   PHONES.forEach((p,i)=>{
     const got=S.found.includes("t"+i);
-    h+=`<details class="card"><summary><b>${p.name} <span class="sub">${p.who}</span></b><span class="pill">전화 참고인</span></summary><p>${got?p.t:"2차 조사 때 '맵' 아래에서 전화를 걸면 진술을 들을 수 있습니다."}</p></details>`;
+    h+=`<details class="card"><summary><span class="pp">${av("phone_"+i)}<b>${p.name} <span class="sub">${p.who}</span></b></span><span class="pill">전화 참고인</span></summary><p>${got?p.t:"2차 조사 때 '맵' 아래에서 전화를 걸면 진술을 들을 수 있습니다."}</p></details>`;
   });
   return h;
 }
@@ -510,7 +520,7 @@ function viewVote(){
   if(ballot){
     if(ballot.cover){return `<section class="card cover"><p class="sub">${ballot.round===1?"1차":"최종"} 투표 · ${ballot.i+1} / ${S.n}</p><h3>${ballot.i+1}번 자리 차례</h3><p>${ROLES[perm[ballot.i]].name} 님에게 폰을 넘기세요.</p><p style="margin-top:16px"><button class="btn" data-act="uncover">내가 ${ballot.i+1}번 자리입니다</button></p></section>`;}
     return `<section class="card"><p class="sub">${ballot.i+1}번 자리 · ${ROLES[perm[ballot.i]].name}</p><h3>범인이라고 생각하는 사람은?</h3><p class="sub">누르면 바로 기록되고 다음 사람 차례로 넘어갑니다.</p></section>
-     <div class="cands">${ROLES.map((r,i)=>i===perm[ballot.i]?"":`<button data-cand="${i}">${r.name}</button>`).join("")}</div>`;
+     <div class="cands">${ROLES.map((r,i)=>i===perm[ballot.i]?"":`<button data-cand="${i}">${av("role_"+i)}${r.name}</button>`).join("")}</div>`;
   }
   if(vr&&!S.votes[vr]){
     h+=`<section class="card"><h3>${vr===1?"1차 투표":"최종 투표"} 모으기</h3><p>폰 한 대로 모읍니다. 보통 1번 자리 폰을 씁니다. 1번부터 차례로 폰을 넘겨받아 비밀로 한 표씩 누릅니다.</p><p style="margin-top:12px"><button class="btn" data-act="startVote">이 폰으로 투표 시작</button></p></section>`;
