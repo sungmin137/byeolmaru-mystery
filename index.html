@@ -200,6 +200,35 @@ button.hot{cursor:pointer;border:1.5px solid rgba(255,255,255,.8);background:rgb
 .chip{display:flex;align-items:center;gap:6px;background:var(--night);border:1px solid var(--line);color:var(--snow);border-radius:99px;padding:3px 10px 3px 3px;font-size:13px;cursor:pointer}
 .chip .av{width:28px;height:28px}.chip[aria-pressed="true"]{border-color:var(--amber);background:#4a3a26}
 .cands button[aria-pressed="true"]{border-color:var(--amber);outline:2px solid var(--amber)}
+/* 3차 디자인: 눈 내린 밤 숲을 맨 뒤 배경으로, 탭과 버튼은 산장의 나무와 등불 */
+:root{--wood:#3a2a1d;--wood-2:#2b1e14;--wood-line:#70502f;--cream:#ecdcc0;--grain:repeating-linear-gradient(90deg,rgba(255,255,255,.035) 0 1px,transparent 1px 19px,rgba(0,0,0,.10) 19px 20px,transparent 20px 41px)}
+body{background:var(--night)}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:url(img/bg.jpg) center top/cover no-repeat}
+body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradient(to bottom,rgba(16,23,34,.35),rgba(16,23,34,.62) 45%,rgba(16,23,34,.82))}
+.top{background:rgba(16,23,34,.78);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);margin:0 -16px;padding-left:16px;padding-right:16px;border-bottom-color:rgba(112,80,47,.7)}
+.card,details.card{background:rgba(31,40,54,.9);border-color:rgba(112,80,47,.55);border-radius:8px}
+.paper,.sheet,.clue{border-radius:6px;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.note,.sub{text-shadow:0 1px 2px rgba(0,0,0,.6)}.paper .sub,.sheet .sub,.card .sub{text-shadow:none}
+.hero h1,.hero p,.caseno,.how li,.flname,.sec{text-shadow:0 1px 3px rgba(0,0,0,.75)}
+/* 나무판 */
+.tabs{background:linear-gradient(to top,rgba(10,14,22,.92) 55%,transparent)}
+.tabs div{background:var(--grain),linear-gradient(#45321f,#2b1e14);border:1px solid var(--wood-line);border-radius:10px;box-shadow:inset 0 1px 0 rgba(255,225,170,.18),0 4px 14px rgba(0,0,0,.55)}
+.tabs button{color:#c9b596;border-radius:7px}
+.tabs button[aria-selected="true"]{background:radial-gradient(ellipse at 50% 0%,rgba(255,196,110,.55),rgba(181,139,85,.22) 60%,rgba(181,139,85,.10));color:#ffe2ad;box-shadow:inset 0 0 0 1px rgba(226,181,124,.7)}
+.btn{font-family:var(--display);font-weight:700;letter-spacing:.02em;border-radius:6px;border:1px solid #a15b4c;background:linear-gradient(#8a3636,#6c2626);box-shadow:inset 0 1px 0 rgba(255,210,190,.25),0 2px 0 rgba(0,0,0,.4);color:#fff3e4}
+.btn.ghost,.btn.dark,.flowbtn,.segs button,.place,.chip,.cands button{background:var(--grain),linear-gradient(var(--wood),var(--wood-2));border:1px solid var(--wood-line);color:var(--cream);box-shadow:inset 0 1px 0 rgba(255,225,170,.14),0 2px 0 rgba(0,0,0,.35)}
+.btn:disabled{filter:saturate(.5)}
+.flowbtn{border-radius:6px;font-family:var(--display)}
+.segs button{border-radius:6px;color:#c9b596}
+.segs button[aria-selected="true"],.chip[aria-pressed="true"],.cands button[aria-pressed="true"],.flowbtn[aria-pressed="true"]{border-color:#e2b57c;color:#ffe2ad;background:radial-gradient(ellipse at 50% 0%,rgba(255,196,110,.42),rgba(181,139,85,.14) 70%),linear-gradient(var(--wood),var(--wood-2));outline:0}
+.place{border-radius:6px}.place small{color:#c9b596}.place b{color:var(--cream)}
+.cands button{border-radius:8px}
+.tile{background:var(--grain),linear-gradient(var(--wood),var(--wood-2));border-color:var(--wood-line);color:var(--cream);border-radius:6px;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.tile[aria-expanded="true"],.tile[aria-pressed="true"]{outline:2px solid #e2b57c;border-color:#e2b57c}
+.pill{background:rgba(16,23,34,.6)}
+.noteform input,.noteform select,textarea{background:rgba(16,23,34,.85);border-color:var(--wood-line)}
+button.hot{border-color:#ffe2ad;background:rgba(255,196,110,.16);box-shadow:0 0 10px rgba(255,196,110,.35)}
+.floor img,.heroimg{border:1px solid var(--wood-line);box-shadow:0 4px 14px rgba(0,0,0,.5)}
 </style>
 <div id="app">
   <header class="top"><span class="who" id="whoAmI"></span><button class="flowbtn" id="flowBtn" data-tab="flow" aria-pressed="false"></button></header>
