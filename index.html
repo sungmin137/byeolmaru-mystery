@@ -264,6 +264,15 @@ button.hot{border-color:#ffe2ad;background:rgba(255,196,110,.16);box-shadow:0 0 
 .mcimg img{display:block;width:100%;aspect-ratio:1;object-fit:cover}
 .mcimg.big img{aspect-ratio:auto;height:auto}
 .simg{display:block;width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:4px;border:1px solid rgba(60,40,20,.55);margin:10px 0 4px;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+/* 인물 사진 키움 */
+.av{width:68px;height:68px;border-radius:8px;border:1px solid rgba(226,181,124,.45)}
+.av.big{width:min(100%,240px);height:auto;aspect-ratio:1;border-radius:8px;margin:30px auto 14px;border:1px solid rgba(60,40,20,.55);box-shadow:0 3px 8px rgba(0,0,0,.4)}
+details[open]>summary .pp{flex-direction:column;align-items:flex-start}
+details[open]>summary .av{width:min(100%,220px);height:auto;aspect-ratio:1}
+details>summary{align-items:flex-start}
+.chip .av{width:48px;height:48px;border-radius:50%}
+.chip{padding:5px 12px 5px 5px}
+.cands .av{width:100%;max-width:104px;height:auto;aspect-ratio:1;border-radius:8px}
 </style>
 <div id="app">
   <header class="top"><span class="who" id="whoAmI"></span><button class="flowbtn" id="flowBtn" data-tab="flow" aria-pressed="false"></button></header>
