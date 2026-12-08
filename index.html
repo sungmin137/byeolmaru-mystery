@@ -10,9 +10,9 @@
 <style>
 /* 설계: 눈 오는 밤의 수사 서류철. 짙은 남색 바탕 위에 종이색 카드, 강조는 인주 붉은색 도장 하나뿐. 단일 테마. */
 :root{
-  --night:#141b2b; --night-2:#1d2639; --line:#33405c;
-  --paper:#e9ecf1; --paper-ink:#1b2233; --paper-sub:#56607a;
-  --snow:#dfe5f0; --mist:#93a0bb; --seal:#c8372d; --seal-soft:#e2645a; --ok:#6fae8c;
+  --night:#101722; --night-2:#232D3B; --line:#3a475c; --amber:#B58B55;
+  --paper:#DED3BF; --paper-ink:#221c14; --paper-sub:#62574a;
+  --snow:#e8e4da; --mist:#9aa3b2; --seal:#792D2D; --seal-soft:#d98a7c; --ok:#7fb394;
   --display:"Gowun Batang","Nanum Myeongjo",serif; --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
   color-scheme:dark;
 }
@@ -57,6 +57,7 @@ button{cursor:pointer}
     <h1>별마루 산장 살인사건</h1>
     <p>창립 10주년 워크숍의 밤, 대표가 서재에서 숨진 채 발견됐다. 폭설로 경찰은 새벽에야 온다. 범인은 지금 이 방에 같이 앉아 있다.</p>
   </div>
+  <img class="heroimg" src="img/map_1f.jpg" alt="위에서 내려다본 별마루 산장 1층" width="1280" height="853">
   <section class="sheet">
     <span class="stamp">입장</span>
     <h2 style="margin-top:10px">한자리에 모여서, 각자 자기 폰으로</h2>
@@ -68,7 +69,8 @@ button{cursor:pointer}
         <label for="fSeat">내 자리 번호<select id="fSeat"></select></label>
       </div>
       <p class="err" id="joinErr"></p>
-      <button class="btn wide" type="submit">역할 받고 입장</button>
+      <button class="btn wide" type="submit">게임 시작</button>
+      <button class="btn dark wide" type="button" id="resumeBtn" style="display:none;margin-top:8px"></button>
     </form>
   </section>
   <ol class="how">
@@ -172,6 +174,32 @@ button.hot{cursor:pointer;border:1.5px solid rgba(255,255,255,.8);background:rgb
 .cands button{display:flex;flex-direction:column;align-items:center;gap:6px}.cands .av{width:60px;height:60px}
 .cimg{width:100%;max-width:240px;border-radius:3px;display:block;margin:2px 0 8px}
 .cands button[aria-pressed="true"]{border-color:var(--seal);outline:2px solid var(--seal-soft)}
+/* 2차 디자인: 짙은 남색과 호박색. 하단 고정 메뉴, 단서 2열 그리드 */
+.stamp{color:var(--seal)}
+.pill.me{border-color:var(--amber);color:var(--amber)}
+.segs button[aria-selected="true"]{border-color:var(--amber)}
+.flowbtn[aria-pressed="true"]{border-color:var(--amber)}
+.tl li.mine::before{background:var(--amber)}.tl time{color:var(--amber)}
+#app{padding-bottom:120px}
+.tabs{background:linear-gradient(to top,var(--night) 70%,transparent);border:0;padding:8px 12px 12px}
+.tabs div{background:#1a2230;border:1px solid var(--line);border-radius:18px;padding:6px;gap:4px}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;border-radius:12px;padding:8px 2px 7px;font-size:12.5px;color:var(--mist)}
+.tabs button[aria-selected="true"]{background:#4a3a26;color:#e2b57c;font-weight:500;border-top-color:transparent}
+.heroimg{width:100%;height:auto;border-radius:8px;display:block}
+.sec{font-size:17px;margin-top:6px}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}.tiles.three{grid-template-columns:repeat(3,1fr);gap:8px;margin-top:6px}
+.tile{background:var(--night-2);border:1px solid var(--line);border-radius:8px;padding:0;overflow:hidden;color:var(--snow);text-align:left;display:flex;flex-direction:column;font:inherit;cursor:pointer;min-width:0}
+.tile img{width:100%;aspect-ratio:1;object-fit:cover;display:block}
+.tile span{padding:0 9px 9px;font-size:13px}.tile .tg{color:var(--amber);font-size:11.5px;padding:7px 9px 1px}
+.tile .noimg{aspect-ratio:1;display:grid;place-items:center;color:var(--mist);padding:0}
+.tile[aria-expanded="true"],.tile[aria-pressed="true"]{outline:2px solid var(--amber);border-color:var(--amber)}
+.tile.sm span{padding:5px 6px 6px;font-size:11.5px}
+.detail img{width:100%;height:auto;border-radius:4px;display:block}
+.mini{font-family:var(--body);font-size:12.5px;letter-spacing:.06em;color:var(--mist);margin:14px 0 6px;font-weight:600;display:block}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{display:flex;align-items:center;gap:6px;background:var(--night);border:1px solid var(--line);color:var(--snow);border-radius:99px;padding:3px 10px 3px 3px;font-size:13px;cursor:pointer}
+.chip .av{width:28px;height:28px}.chip[aria-pressed="true"]{border-color:var(--amber);background:#4a3a26}
+.cands button[aria-pressed="true"]{border-color:var(--amber);outline:2px solid var(--amber)}
 </style>
 <div id="app">
   <header class="top"><span class="who" id="whoAmI"></span><button class="flowbtn" id="flowBtn" data-tab="flow" aria-pressed="false"></button></header>
@@ -275,10 +303,10 @@ const PHONES = [
  {name:"고영수",who:"마을 제설 기사",a:[3],t:"21:30에 산장 길을 마지막으로 치웠다. 이후 오르내린 차는 없다. 낮에 강민재가 \"사장한테 편지 한 통 보냈다\"고 했다."}
 ];
 const PHASES = [
- {name:"스토리 · 역할 확인",min:7,guide:"'내 역할'에서 스토리 카드, 내 인물, 내 단서를 읽고 '메모'에서 내 타임라인을 확인합니다. 화면은 보여주지 않습니다."},
+ {name:"스토리 · 역할 확인",min:7,guide:"'인물'에서 스토리 카드, 내 인물, 내 단서를 읽고 '추리'에서 내 타임라인을 확인합니다. 화면은 보여주지 않습니다."},
  {name:"알리바이 브리핑",min:10,guide:"1번 자리부터 돌아가며 이름, 직함, 그날 밤 어디서 뭘 했는지 1분씩 말합니다."},
- {name:"1차 현장 조사",min:6,guide:"'맵'에서 방을 눌러 단서를 찾습니다. 횟수가 적으니 어디를 볼지 골라야 합니다. 찾은 단서를 보여줄지는 각자 정합니다."},
- {name:"1차 토론 · 투표",min:10,guide:"단서를 꺼내 놓고 추궁합니다. 끝나면 1번 자리 폰의 이 화면 아래에서 비밀투표를 모읍니다. 득표수만 공개됩니다."},
+ {name:"1차 현장 조사",min:6,guide:"'현장'에서 방을 눌러 단서를 찾습니다. 횟수가 적으니 어디를 볼지 골라야 합니다. 찾은 단서를 보여줄지는 각자 정합니다."},
+ {name:"1차 토론 · 투표",min:10,guide:"단서를 꺼내 놓고 추궁합니다. 끝나면 '추리' 탭에서 각자 투표합니다. 득표수만 공개됩니다."},
  {name:"2차 조사",min:6,guide:"조사 횟수가 다시 생깁니다. 장소의 숨은 단서, 다른 사람의 소지품, 전화 참고인이 풀립니다."},
  {name:"최종 토론 · 투표",min:12,guide:"마지막 토론 뒤 최종 투표. 범인이 단독 최다 득표여야 검거입니다."},
  {name:"진상 공개",min:0,guide:"아래에서 사건의 전말을 확인합니다."}
@@ -318,18 +346,25 @@ $("#joinForm").addEventListener("submit",e=>{
   const code=$("#fCode").value.trim(),n=+$("#fN").value,seat=+$("#fSeat").value;
   if(!/^\d{3,6}$/.test(code)){$("#joinErr").textContent="방 코드는 숫자 3~6자리로 정해서 모두 똑같이 넣으세요.";return;}
   S=load(code,n,seat)||{code,n,seat,phase:0,found:[],fresh:[],tok:{1:0,2:0},votes:{},seg:0,card:0,notes:[],memo:""};
-  S.notes=S.notes||[];S.board=S.board||{};S.rv=S.rv||{1:{},2:{}};if(S.seg>3)S.seg=0;
+  S.notes=S.notes||[];S.board=S.board||{};S.rv=S.rv||{1:{},2:{}};S.guess=S.guess||{who:-1,why:"",ev:[]};try{localStorage.setItem(KEY+"last",JSON.stringify({code,n,seat}));}catch(e){}if(S.seg>3)S.seg=0;
   perm=makePerm(code,n);save();
   $("#gate").style.display="none";$("#app").style.display="block";
   tab=S.phase===0?"role":"map";render();connect();
 });
+
+/* ===== 이어하기 ===== */
+(function(){let last=null;try{last=JSON.parse(localStorage.getItem(KEY+"last"));}catch(e){}
+  const b=$("#resumeBtn");if(!b||!last||!/^\d{3,6}$/.test(String(last.code)))return;
+  b.textContent="이어하기 · 방 "+last.code+" · "+last.seat+"번 자리";b.style.display="block";
+  b.addEventListener("click",()=>{$("#fCode").value=last.code;$("#fN").value=last.n;fillSeats();$("#fSeat").value=last.seat;const f=$("#joinForm");if(f.requestSubmit)f.requestSubmit();});
+})();
 
 /* ===== 실시간 공유: Supabase ===== */
 const SB_URL="https://cwoehuzuzunqhosnkrsi.supabase.co";
 const SB_KEY="sb_publishable_zWzg51rU0my1lDIBSezWWQ_w3QAM4iG";   // 공개용 publishable 키. secret 키는 절대 넣지 않는다
 let sb=null, chan=null, net="wait", peerN=1, openClue="";
 const validId=id=>/^[cit]\d{1,2}$/.test(id)&&(id[0]==="c"?+id.slice(1)<CLUES.length:id[0]==="i"?+id.slice(1)<ROLES.length:+id.slice(1)<PHONES.length);
-function soft(){if(tab==="clue"||tab==="map"||tab==="flow"){const y=window.scrollY||0;render();window.scrollTo(0,y);}else{const t=$("#tabBar");if(t)t.innerHTML=tabHTML();const f=$("#flowBtn");if(f)f.textContent=(S.phase+1)+"/7 "+PHASES[S.phase].name+" ›";}}
+function soft(){if(tab==="clue"||tab==="map"||tab==="flow"||(tab==="memo"&&!typing())){const y=window.scrollY||0;render();window.scrollTo(0,y);}else{const t=$("#tabBar");if(t)t.innerHTML=tabHTML();const f=$("#flowBtn");if(f)f.textContent=(S.phase+1)+"/7 "+PHASES[S.phase].name+" ›";}}
 function addShared(row){if(!row||!validId(row.clue)||row.clue in S.board)return false;const s=+row.seat;S.board[row.clue]=Number.isInteger(s)&&s>=1&&s<=10?s:0;return true;}
 function applyPhase(p){p=+p;if(!Number.isInteger(p)||p<0||p>6||p===S.phase)return;S.phase=p;S.fresh=[];armed="";stopTimer();save();}
 async function pullAll(){
@@ -365,7 +400,7 @@ async function connect(){
 
 /* ===== 화면 ===== */
 const esc = s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const TABS=[["map","맵"],["clue","단서"],["role","내 역할"],["memo","메모"]];
+const TABS=[["map","현장"],["clue","단서"],["role","인물"],["memo","추리"]];
 const SEGS=["스토리","내 인물","내 단서","인물들"];
 function render(){
   const me=ROLES[myRole()];
@@ -375,11 +410,13 @@ function render(){
   $("#view").innerHTML=({flow:viewFlowAll,map:viewMap,clue:viewClue,role:viewRole,memo:viewMemo})[tab]();
   window.scrollTo(0,0);
 }
-function tabHTML(){const nc=new Set(S.found.concat(Object.keys(S.board).filter(validId))).size;return TABS.map(([id,t])=>`<button data-tab="${id}" aria-selected="${tab===id}">${t}${id==="clue"&&nc?` <span class="sub">${nc}</span>`:""}</button>`).join("");}
+const ICON={map:'<path d="M9 4 3 6v14l6-2 6 2 6-2V4l-6 2-6-2z"/><path d="M9 4v14M15 6v14"/>',clue:'<circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/>',role:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.2c2.9.2 5 2.6 5 5.8"/>',memo:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.6 10.8c.6.5 1 1.2 1 2V16h5.2v-.2c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>'};
+function tabHTML(){const nc=new Set(S.found.concat(Object.keys(S.board).filter(validId))).size;return TABS.map(([id,t])=>`<button data-tab="${id}" aria-selected="${tab===id}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[id]}</svg><span>${t}${id==="clue"&&nc?" "+nc:""}</span></button>`).join("");}
+const typing=()=>{const e=document.activeElement;return !!e&&/^(INPUT|TEXTAREA|SELECT)$/.test(e.tagName||"");};
 function confirmBtn(id,label,cls){return `<button class="btn ${cls||""}" data-act="${id}">${armed===id?"한 번 더 누르면 실행":label}</button>`;}
 const fmt=s=>String(Math.floor(s/60)).padStart(2,"0")+":"+String(s%60).padStart(2,"0");
 
-function viewFlowAll(){ if(ballot)return viewVote(); return viewFlow()+viewVote(); }
+function viewFlowAll(){ return viewFlow(); }
 function viewFlow(){
   const p=PHASES[S.phase];
   let h=`<p class="note">방 ${esc(S.code)} · ${S.n}명 · ${S.seat}번 자리</p><section class="paper"><span class="stamp">${S.phase+1}/7</span><h4 style="margin-top:0">지금 단계</h4><h3>${p.name}</h3><p style="margin-top:8px">${p.guide}</p></section>`;
@@ -434,19 +471,22 @@ function clueOf(id){
   if(id[0]==="t")return [PHONES[k].name+"와의 통화",PHONES[k].t];
   return [PLACES[CLUES[k].p],CLUES[k].t];
 }
+function tile(id,tag){const c=clueOf(id);return `<button class="tile" data-open="${id}" aria-expanded="${openClue===id}">${CIMG[id]?`<img src="img/${id}.jpg" alt="" loading="lazy">`:`<span class="noimg">그림 없음</span>`}<span class="tg">${tag}</span><span>${c[0]}</span></button>`;}
+function clueDetail(id){
+  const c=clueOf(id),mine=S.found.includes(id),sh=id in S.board,s=S.board[id],who=s>=1&&s<=S.n?s+"번 자리 "+ROLES[perm[s-1]].name:"누군가";
+  return `<section class="paper detail">${CIMG[id]?`<img src="img/${id}.jpg" alt="">`:""}<h4 style="margin-top:10px">${c[0]} · ${sh?who+" 공유":"나만 봄"}</h4><p>${c[1]}</p>
+   <div class="row" style="margin-top:12px">${mine&&!sh?(net==="none"?`<span class="sub" style="color:var(--paper-sub)">연결이 안 되어 공유할 수 없습니다. 화면을 직접 보여주세요.</span>`:`<button class="btn" data-act="share" data-id="${id}">${armed==="share"?"한 번 더 누르면 공유됩니다":"모든 참가자에게 공유"}</button>`):""}<button class="btn dark" data-open="${id}">닫기</button></div></section>`;
+}
 function viewClue(){
-  const st=net==="on"?`<span class="pill on">실시간 공유 연결됨 · ${peerN}명</span>`:net==="wait"?`<span class="pill">실시간 공유 연결 중</span>`:`<span class="pill">실시간 공유 연결 안 됨</span>`;
-  let h=`<section class="card"><div class="row" style="justify-content:space-between"><h3>내가 가진 단서 ${S.found.length}개</h3>${st}</div><p class="sub">단서를 누르면 공유할지 정할 수 있습니다. 공유하면 모든 참가자의 '단서' 탭에 뜨고 되돌릴 수 없습니다.</p>${net==="none"?`<p class="sub" style="margin-top:6px">이 폰은 다른 폰과 연결되지 않았습니다. 공유하려면 화면을 직접 보여주세요.</p>`:""}</section>`;
-  if(!S.found.length)h+=`<p class="note">아직 찾은 단서가 없습니다. 조사 단계에 '맵'에서 방을 눌러 찾습니다.</p>`;
-  S.found.slice().reverse().forEach(id=>{const c=clueOf(id),sh=id in S.board,op=openClue===id;
-    h+=`<button class="clue asbtn ${S.fresh.includes(id)?"new":""}" data-open="${id}" aria-expanded="${op}"><em>${c[0]} · ${sh?"공유됨":"나만 봄"}</em>${op?cimg(id):""}${c[1]}</button>`;
-    if(op)h+=`<div class="row act">${sh?`<span class="sub">모든 참가자에게 공유된 단서입니다.</span>`:net==="none"?`<span class="sub">연결이 안 되어 공유할 수 없습니다.</span>`:`<button class="btn" data-act="share" data-id="${id}">${armed==="share"?"한 번 더 누르면 공유됩니다":"모든 참가자에게 공유"}</button><button class="btn ghost" data-open="${id}">공유 안 함</button>`}</div>`;
-  });
+  const st=net==="on"?`<span class="pill on">연결됨 · ${peerN}명</span>`:net==="wait"?`<span class="pill">연결 중</span>`:`<span class="pill">연결 안 됨</span>`;
   const ids=Object.keys(S.board).filter(validId);
-  h+=`<h3 style="font-size:17px;margin-top:10px">공유된 단서 <span class="sub">${ids.length}개</span></h3>`;
-  if(!ids.length)h+=`<p class="note">아직 아무도 단서를 공유하지 않았습니다.</p>`;
-  ids.forEach(id=>{const c=clueOf(id),s=S.board[id],who=s>=1&&s<=S.n?s+"번 자리 "+ROLES[perm[s-1]].name:"누군가";
-    h+=`<div class="clue shared"><em>${c[0]} · ${who} 공유</em>${cimg(id)}${c[1]}</div>`;});
+  let h="";
+  if(openClue&&(S.found.includes(openClue)||ids.includes(openClue)))h+=clueDetail(openClue);
+  h+=`<div class="row" style="justify-content:space-between"><h3 class="sec">내가 가진 단서 <span class="sub">${S.found.length}개</span></h3>${st}</div>`;
+  h+=S.found.length?`<div class="tiles">`+S.found.slice().reverse().map(id=>tile(id,(id in S.board)?"공유됨":"나만 봄")).join("")+`</div><p class="note">단서를 누르면 크게 보고 공유할지 정할 수 있습니다. 공유하면 되돌릴 수 없습니다.</p>`
+    :`<p class="note">아직 찾은 단서가 없습니다. 조사 단계에 '현장'에서 방을 눌러 찾습니다.</p>`;
+  h+=`<h3 class="sec">공유된 단서 <span class="sub">${ids.length}개</span></h3>`;
+  h+=ids.length?`<div class="tiles">`+ids.map(id=>{const s=S.board[id];return tile(id,s>=1&&s<=S.n?s+"번 자리 공유":"공유됨");}).join("")+`</div>`:`<p class="note">아직 아무도 단서를 공유하지 않았습니다.</p>`;
   return h;
 }
 
@@ -480,7 +520,7 @@ function viewRole(){
     const cs=myClues();
     h+=`<section class="card"><h3>나와 관련된 단서 ${cs.length}개</h3><p class="sub">다른 사람이 조사하다 찾을 수 있는 것들입니다. 나오면 뭐라고 설명할지 미리 생각해 두세요.</p></section>`
      +cs.map(c=>`<div class="clue"><em>${c[0]}</em>${c[1]}</div>`).join("")
-     +`<div class="row" style="justify-content:flex-end"><button class="btn" data-tab="memo">메모에서 내 타임라인 보기</button></div>`;
+     +`<div class="row" style="justify-content:flex-end"><button class="btn" data-tab="memo">추리 탭에서 내 타임라인 보기</button></div>`;
   }else h+=viewPeople();
   return h;
 }
@@ -495,7 +535,7 @@ function viewPeople(){
   });
   PHONES.forEach((p,i)=>{
     const got=S.found.includes("t"+i);
-    h+=`<details class="card"><summary><span class="pp">${av("phone_"+i)}<b>${p.name} <span class="sub">${p.who}</span></b></span><span class="pill">전화 참고인</span></summary><p>${got?p.t:"2차 조사 때 '맵' 아래에서 전화를 걸면 진술을 들을 수 있습니다."}</p></details>`;
+    h+=`<details class="card"><summary><span class="pp">${av("phone_"+i)}<b>${p.name} <span class="sub">${p.who}</span></b></span><span class="pill">전화 참고인</span></summary><p>${got?p.t:"2차 조사 때 '현장' 아래에서 전화를 걸면 진술을 들을 수 있습니다."}</p></details>`;
   });
   return h;
 }
@@ -503,7 +543,7 @@ function viewPeople(){
 /* ----- 메모: 타임라인 정리 ----- */
 const WORD_T={"지난주":-2000,"낮":720,"오후":900,"만찬 전":1170};
 function tKey(t){const m=/^(\d{1,2}):(\d{2})$/.exec(t);return m?(+m[1])*60+(+m[2]):(t in WORD_T?WORD_T[t]:5000);}
-function viewMemo(){
+function viewTimeline(){
   const r=ROLES[myRole()];
   const rows=r.tl.map(e=>({t:e[0],who:r.name,x:e[1],mine:true}))
     .concat((S.notes||[]).map((n,i)=>({t:n.t,who:n.who,x:n.x,i})));
@@ -518,6 +558,18 @@ function viewMemo(){
   return h;
 }
 
+function viewMemo(){
+  if(ballot)return viewVote();
+  const g=S.guess,known=[...new Set(S.found.concat(Object.keys(S.board).filter(validId)))];
+  let h=viewVote();
+  h+=`<section class="card"><h3>내 추리</h3><p class="sub">나만 보는 정리입니다. 최종 투표 때 여기서 고른 사람이 미리 선택됩니다.</p>
+   <h4 class="mini">범인 후보</h4><div class="chips">${ROLES.map((r,i)=>i===myRole()?"":`<button class="chip" data-gwho="${i}" aria-pressed="${g.who===i}">${av("role_"+i)}${r.name}</button>`).join("")}</div>
+   <label for="gWhy" class="mini">범행 동기</label><textarea id="gWhy" rows="2" maxlength="300" placeholder="예: 회사가 팔리면 손해를 보는 사람">${esc(g.why)}</textarea>
+   <h4 class="mini">근거 단서 <span class="sub">${g.ev.length} / 3</span></h4>
+   ${known.length?`<div class="tiles three">`+known.map(id=>`<button class="tile sm" data-gev="${id}" aria-pressed="${g.ev.includes(id)}">${CIMG[id]?`<img src="img/${id}.jpg" alt="" loading="lazy">`:""}<span>${clueOf(id)[0]}</span></button>`).join("")+`</div>`:`<p class="note">아직 아는 단서가 없습니다. 찾거나 공유받은 단서가 여기에 나옵니다.</p>`}</section>`;
+  return h+viewTimeline();
+}
+
 /* ----- 투표 ----- */
 let pick=-1;
 const voteRound=()=>S.phase===3?1:S.phase===5?2:0;
@@ -528,8 +580,10 @@ function addVote(r,seat,target){
   if((r!==1&&r!==2)||!Number.isInteger(seat)||seat<1||seat>10||!Number.isInteger(target)||target<0||target>9)return false;
   if(S.rv[r][seat]!==undefined)return false;S.rv[r][seat]=target;return true;
 }
+let prefilled=false;
 function viewVote(){
   const vr=voteRound();
+  if(vr===2&&!prefilled&&pick<0&&S.guess.who>=0&&S.rv[2][S.seat]===undefined){pick=S.guess.who;prefilled=true;}
   let h="";
   if(ballot){
     if(ballot.cover){return `<section class="card cover"><p class="sub">${ballot.round===1?"1차":"최종"} 투표 · ${ballot.i+1} / ${S.n}</p><h3>${ballot.i+1}번 자리 차례</h3><p>${ROLES[perm[ballot.i]].name} 님에게 폰을 넘기세요.</p><p style="margin-top:16px"><button class="btn" data-act="uncover">내가 ${ballot.i+1}번 자리입니다</button></p></section>`;}
@@ -567,7 +621,9 @@ function stopTimer(){if(timer.id)clearInterval(timer.id);timer={left:0,id:null};
 function take(id){const rd=round();S.found.push(id);S.fresh=[id];S.tok[rd]++;save();render();}
 function act(b){
   if(b.dataset.tab){const to=b.dataset.tab;if(tab==="clue"&&to!=="clue")S.fresh=[];tab=(to==="flow"&&tab==="flow")?"map":to;armed="";save();render();return;}
-  if(b.dataset.open!==undefined){openClue=openClue===b.dataset.open?"":b.dataset.open;armed="";const y=window.scrollY||0;render();window.scrollTo(0,y);return;}
+  if(b.dataset.open!==undefined){openClue=openClue===b.dataset.open?"":b.dataset.open;armed="";render();return;}
+  if(b.dataset.gwho!==undefined){const i=+b.dataset.gwho;S.guess.who=S.guess.who===i?-1:i;save();const y=window.scrollY||0;render();window.scrollTo(0,y);return;}
+  if(b.dataset.gev!==undefined){const id=b.dataset.gev,k=S.guess.ev.indexOf(id);if(k>=0)S.guess.ev.splice(k,1);else if(S.guess.ev.length<3&&validId(id))S.guess.ev.push(id);save();const y=window.scrollY||0;render();window.scrollTo(0,y);return;}
   if(b.dataset.act==="share"){const id=b.dataset.id;const y=window.scrollY||0;if(armed!=="share"){armed="share";render();window.scrollTo(0,y);return;}armed="";if(S.found.includes(id)&&!(id in S.board)){S.board[id]=S.seat;save();pushBoard(id);}openClue="";render();window.scrollTo(0,y);return;}
   if(b.dataset.seg!==undefined){S.seg=+b.dataset.seg;save();render();return;}
   const a=b.dataset.act,rd=round(),left=rd?tokMax()-S.tok[rd]:0;
@@ -608,7 +664,7 @@ document.addEventListener("submit",e=>{
   if(!x){$("#noteErr").textContent="내용을 적으세요.";return;}
   S.notes.push({t,who:$("#nW").value,x});save();render();
 });
-document.addEventListener("change",e=>{if(e.target.id==="freeMemo"&&S){S.memo=e.target.value.slice(0,2000);save();}});
+document.addEventListener("change",e=>{if(e.target.id==="freeMemo"&&S){S.memo=e.target.value.slice(0,2000);save();}if(e.target.id==="gWhy"&&S){S.guess.why=e.target.value.slice(0,300);save();}});
 </script>
 </body>
 </html>
