@@ -229,6 +229,34 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;background:linear-gradi
 .noteform input,.noteform select,textarea{background:rgba(16,23,34,.85);border-color:var(--wood-line)}
 button.hot{border-color:#ffe2ad;background:rgba(255,196,110,.16);box-shadow:0 0 10px rgba(255,196,110,.35)}
 .floor img,.heroimg{border:1px solid var(--wood-line);box-shadow:0 4px 14px rgba(0,0,0,.5)}
+/* 4차 디자인: 직접 그린 나무판, 수첩 종이를 적용. 버튼은 금테 두른 나무 명판 */
+:root{--plank:url(img/wood_plank.jpg);--gold:rgba(226,181,124,.55)}
+.card,details.card{background:linear-gradient(rgba(20,13,8,.60),rgba(20,13,8,.74)),url(img/wood.jpg) center/cover;border:1px solid #1d120a;box-shadow:inset 0 0 0 1px rgba(226,181,124,.22),0 3px 10px rgba(0,0,0,.45);color:var(--cream)}
+.card .sub,.card p.note{color:#cdbb9d}.card h3{color:#f3e3c6}
+.paper,.sheet,.clue{background:url(img/paper.jpg) center/cover,var(--paper)}
+.tabs div{background:linear-gradient(rgba(0,0,0,.08),rgba(0,0,0,.36)),var(--plank) center/cover;border:2px solid #7a5530;border-radius:12px;padding:0;gap:0;overflow:hidden;box-shadow:inset 0 0 0 1px #1d120a,inset 0 0 0 2px rgba(226,181,124,.3),0 4px 14px rgba(0,0,0,.6)}
+.tabs button{border-radius:0;padding:10px 2px 9px;color:#e9d6b4}
+.tabs button+button{border-left:1px solid rgba(0,0,0,.5);box-shadow:inset 1px 0 0 rgba(255,225,170,.09)}
+.tabs button[aria-selected="true"]{background:linear-gradient(to top,rgba(255,186,96,.62),rgba(255,186,96,.10) 62%,transparent);color:#fff0d2;box-shadow:inset 0 -3px 0 #f2b765,inset 1px 0 0 rgba(255,225,170,.09)}
+.btn.ghost,.btn.dark,.flowbtn,.segs button,.place,.chip,.cands button,.tile{background:linear-gradient(rgba(0,0,0,.10),rgba(0,0,0,.40)),var(--plank) center/cover;border:1px solid #1d120a;color:var(--cream);box-shadow:inset 0 0 0 1px var(--gold),inset 0 2px 0 rgba(255,225,170,.12),0 2px 0 rgba(0,0,0,.45)}
+.btn{background:linear-gradient(rgba(158,48,36,.80),rgba(104,28,24,.92)),var(--plank) center/cover;border:1px solid #2a0f0c;box-shadow:inset 0 0 0 1px rgba(240,190,140,.55),inset 0 2px 0 rgba(255,220,190,.18),0 2px 0 rgba(0,0,0,.45);text-shadow:0 1px 1px rgba(0,0,0,.5)}
+.segs button[aria-selected="true"],.chip[aria-pressed="true"],.cands button[aria-pressed="true"],.flowbtn[aria-pressed="true"]{background:linear-gradient(#ecd0a2,#c9a26b);color:#2b1a0c;border-color:#8a6030;box-shadow:inset 0 0 0 1px #fff2d4,0 0 12px rgba(255,196,110,.55);font-weight:600;text-shadow:none}
+.tile[aria-expanded="true"],.tile[aria-pressed="true"]{outline:2px solid #f2c98c;box-shadow:0 0 12px rgba(255,196,110,.5)}
+.pill{background:rgba(20,13,8,.6);border-color:rgba(226,181,124,.45);color:#e0cba6}.pill.on{border-color:var(--ok);color:var(--ok)}
+.noteform label,.mini{color:#cdbb9d}
+.noteform input,.noteform select,.card textarea{background:rgba(12,8,5,.6);border:1px solid rgba(226,181,124,.4);color:var(--cream)}
+.steps li{color:#bfae92}.steps li.now{color:#fff0d2}.steps li.now span:first-child{color:#f2b765}
+.bar i{background:linear-gradient(#b5443a,#7d2a26)}
+/* 수첩 */
+.notebook{container-type:inline-size;margin:0 -8px;filter:drop-shadow(0 6px 12px rgba(0,0,0,.55))}
+.notebook>img{display:block;width:100%;height:auto}
+.nb-body{background:url(img/note_mid.jpg) top center/100% auto repeat-y;padding:3.4cqw 9.5% 0 8.5%;color:#2a2118;font-family:var(--display);font-size:clamp(12px,3.75cqw,17px);line-height:6.376cqw;min-height:25.5cqw}
+.nb-body p,.nb-body ol{margin:0;padding:0;list-style:none}
+.nbh{font-weight:700;color:#7a2b25}.nbh:not(:first-child){margin-top:6.376cqw}
+.nbtl b{font-variant-numeric:tabular-nums}.nbtl i{font-style:normal;color:#6b5a45;border-bottom:1px dotted #6b5a45}.nbtl i.me{color:#7a2b25;border-bottom-color:#7a2b25}
+.nbtl .del{background:none;border:0;padding:0;font:inherit;font-size:.82em;color:#8a7558;text-decoration:underline;cursor:pointer}
+.notebook textarea{display:block;width:100%;background:transparent;border:0;padding:0;margin:0;font:inherit;line-height:inherit;color:inherit;resize:none;border-radius:0}
+.notebook textarea::placeholder{color:#9b8a72}
 </style>
 <div id="app">
   <header class="top"><span class="who" id="whoAmI"></span><button class="flowbtn" id="flowBtn" data-tab="flow" aria-pressed="false"></button></header>
@@ -577,16 +605,19 @@ function viewTimeline(){
   const rows=r.tl.map(e=>({t:e[0],who:r.name,x:e[1],mine:true}))
     .concat((S.notes||[]).map((n,i)=>({t:n.t,who:n.who,x:n.x,i})));
   rows.sort((a,b)=>tKey(a.t)-tKey(b.t));
-  let h=`<section class="card"><h3>타임라인 정리</h3><p class="sub">내 행적은 자동으로 들어 있습니다. 다른 사람의 진술이나 단서에서 알게 된 시각을 더해 그날 밤을 맞춰 보세요.</p>
+  return `<section class="card"><h3>타임라인에 추가</h3><p class="sub">다른 사람의 진술이나 단서에서 알게 된 시각을 수첩에 더하세요. 내 행적은 이미 적혀 있습니다.</p>
    <form id="noteForm" class="noteform"><label for="nT">시각<input id="nT" inputmode="numeric" placeholder="22:41" maxlength="5" autocomplete="off"></label>
    <label for="nW">누구<select id="nW">${["한도윤(대표)"].concat(ROLES.map(x=>x.name),["기타"]).map(n=>`<option>${n}</option>`).join("")}</select></label>
    <label for="nX" class="wide">내용<input id="nX" placeholder="예: 서재에서 나옴" maxlength="80" autocomplete="off"></label>
-   <button class="btn wide" type="submit">타임라인에 추가</button><p class="err wide" id="noteErr" style="color:var(--seal-soft)"></p></form></section>
-   <ol class="tl">`+rows.map(e=>`<li class="${e.mine?"mine":""}"><time>${esc(e.t)} <span class="pill ${e.mine?"me":""}">${e.mine?"나":esc(e.who)}</span></time><span>${esc(e.x)}</span>${e.mine?"":`<button class="del" data-del="${e.i}" aria-label="이 메모 지우기">지우기</button>`}</li>`).join("")+`</ol>
-   <section class="card"><h3>자유 메모</h3><label for="freeMemo" class="sub">의심 가는 점, 물어볼 것</label><textarea id="freeMemo" rows="5" placeholder="예: 201호 불이 먼저 꺼졌다는데 왜?">${esc(S.memo||"")}</textarea><p class="note">메모는 이 폰에만 저장됩니다.</p></section>`;
-  return h;
+   <button class="btn wide" type="submit">수첩에 적기</button><p class="err wide" id="noteErr" style="color:var(--seal-soft)"></p></form></section>
+   <div class="notebook"><img src="img/note_top.jpg" alt="" width="800" height="281"><div class="nb-body">
+   <p class="nbh">그날 밤 타임라인</p>
+   <ol class="nbtl">`+rows.map(e=>`<li><b>${esc(e.t)}</b> <i class="${e.mine?"me":""}">${e.mine?"나":esc(e.who)}</i> ${esc(e.x)}${e.mine?"":` <button class="del" data-del="${e.i}" aria-label="이 메모 지우기">지우기</button>`}</li>`).join("")+`</ol>
+   <p class="nbh"><label for="freeMemo">자유 메모</label></p>
+   <textarea id="freeMemo" rows="6" placeholder="의심 가는 점, 물어볼 것을 적으세요">${esc(S.memo||"")}</textarea>
+   </div><img src="img/note_bot.jpg" alt="" width="800" height="325"></div>
+   <p class="note">수첩은 이 폰에만 저장됩니다.</p>`;
 }
-
 function viewMemo(){
   if(ballot)return viewVote();
   const g=S.guess,known=[...new Set(S.found.concat(Object.keys(S.board).filter(validId)))];
